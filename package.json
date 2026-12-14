@@ -1,0 +1,14 @@
+{
+  "name": "akgym",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AKGYM: ejercicio en pareja",
+  "dependencies": {
+    "@capacitor/android": "^7.6.10",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.10"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.10"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "appId": "co.akgym.app",
+  "appName": "AKGYM",
+  "webDir": "www",
+  "server": {
+    "url": "https://andresg17841.github.io/akgym-descargas/",
+    "errorPath": "index.html"
+  },
+  "android": { "backgroundColor": "#0b0807" }
+}

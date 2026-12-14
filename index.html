@@ -21,6 +21,15 @@ body{background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .os{font-family:Oswald,Impact,sans-serif;letter-spacing:.06em}
 .lb{font-family:Oswald,sans-serif;font-size:13px;letter-spacing:.2em;color:var(--ac)}
+#guia{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 60% at 50% 110%,#5a1d05,#1a0b05 45%,#0b0706);text-align:center;padding:calc(40px + env(safe-area-inset-top)) 24px 0;overflow:hidden}
+#guia .gp{margin:26px auto 0;width:min(250px,62vw);height:min(430px,48vh);border-radius:38px;border:6px solid #2b2522;background:#1c1714;position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.6);text-align:left}
+#guia .gb{position:absolute;left:0;right:0;bottom:0;height:56px;background:#2a2a2c;display:flex;justify-content:space-around;align-items:center}
+#guia .gb>i{width:18px;height:3px;background:#555}
+#guia .gr{position:absolute;inset:-10px;border:3px solid #ff9a3c;border-radius:50%;box-shadow:0 0 18px #ff7a1a}
+#guia .gm{position:absolute;left:0;right:0;bottom:0;padding:16px 12px;background:#f2f2f7;border-radius:18px 18px 0 0}
+#guia .gi{background:#fff;color:#111;border-radius:14px;padding:12px;margin-bottom:8px;font:600 15px -apple-system,Nunito,sans-serif}
+#guia .gx{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.12)}
+#guia .btn{bottom:calc(40px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -357,7 +366,36 @@ async function login(kind){
  await start(r.data.session)}
 function showLogin(err){$('#app').innerHTML=vLogin(err);$('#nav').classList.add('hide');$('#go').classList.add('hide')}
 async function start(ses){uid=ses.user.id;online=true;await cloudLoad();first=true;wstep=S.name?1:0;render()}
+
+// ---- Guía para ponerla en el inicio del iPhone (sale solo en Safari, sin instalar)
+const ES_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+const INSTALADA=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+const SHI=c=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A1.5 1.5 0 0 0 5 10.5v9A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 17.5 9H16"/><path d="M12 15V3M8 6.5L12 3l4 3.5"/></svg>`;
+const PLI=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+const GICO=s=>`<img src="icon-180.png" alt="" style="width:${s}px;height:${s}px;border-radius:${s*.23}px;display:block">`;
+const RES='outline:3px solid #ff8a2a;box-shadow:0 0 16px rgba(255,120,30,.7)';
+const GPASOS=[
+ ['TOCA COMPARTIR',`<div style="padding-top:70px;display:flex;justify-content:center">${pj('#5fb8ff',{s:70})}</div>
+  <div class="gb"><i></i><i></i><span style="position:relative">${SHI('#4da3ff')}<b class="gr"></b></span><i></i><i></i></div>`],
+ ['AGREGAR A INICIO',`<div class="gm"><div class="gi" style="color:#999">Copiar</div><div class="gi" style="color:#999">Agregar a favoritos</div>
+  <div class="gi" style="display:flex;justify-content:space-between;align-items:center;${RES}">Agregar a inicio ${PLI}</div><div class="gi" style="color:#999">Imprimir</div></div>`],
+ ['TOCA AGREGAR',`<div style="background:#f2f2f7;height:100%;padding:14px;color:#111">
+  <div style="display:flex;justify-content:space-between;align-items:center;font:700 11px -apple-system,Nunito,sans-serif;white-space:nowrap;gap:6px"><span style="color:#0a84ff">Cancelar</span><span>Agregar a inicio</span><span style="color:#0a84ff;padding:4px 8px;border-radius:10px;${RES}">Agregar</span></div>
+  <div class="gi" style="display:flex;align-items:center;gap:12px;margin-top:20px">${GICO(56)}<b>AKGYM</b></div></div>`],
+ ['¡LISTO! ÁBRELA',`<div style="background:linear-gradient(#3a1f4a,#1a2a4a);height:100%;padding:40px 18px;display:grid;grid-template-columns:repeat(4,46px);gap:18px 12px;justify-content:center">
+  ${'<i class="gx"></i>'.repeat(11)}<div style="width:46px;height:46px;border-radius:12px;outline:3px solid #ffb04a;outline-offset:2px;box-shadow:0 0 22px #ff7a1a">${GICO(46)}</div></div>`]];
+let gp=0;
+function guia(){
+ let g=$('#guia');if(!g){g=document.createElement('div');g.id='guia';document.body.appendChild(g)}
+ const [t,ill]=GPASOS[gp];
+ g.innerHTML=`<div class="lb" style="font-size:16px">PASO ${gp+1} DE 4</div><h1 class="os" style="font-size:32px;margin-top:4px">${t}</h1>
+ <div class="gp">${ill}</div>
+ <div style="display:flex;justify-content:center;gap:7px;margin-top:22px">${GPASOS.map((_,i)=>`<span style="width:${i==gp?26:9}px;height:9px;border-radius:5px;background:${i==gp?'#ff8a2a':'rgba(255,255,255,.25)'}"></span>`).join('')}</div>
+ <button class="btn" id="gsig" style="z-index:51">${gp<3?'SIGUIENTE':'ENTENDIDO'}</button>`;
+ $('#gsig').onclick=e=>{e.stopPropagation();if(gp<3){gp++;guia()}else g.remove()};
+}
 async function boot(){
+ if((ES_IOS&&!INSTALADA)||/[?&]guia/.test(location.search))guia();
  if(!window.supabase){render();return}   // página de prueba: sin nube
  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'akgym.auth'}});
  const {data}=await sb.auth.getSession();

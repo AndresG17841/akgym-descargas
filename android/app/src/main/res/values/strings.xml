@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AKGYM</string>
+    <string name="title_activity_main">AKGYM</string>
+    <string name="package_name">co.akgym.app</string>
+    <string name="custom_url_scheme">co.akgym.app</string>
+</resources>
