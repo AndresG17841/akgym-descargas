@@ -718,6 +718,44 @@ function verInvitacion(){
  d.querySelector('#no').onclick=()=>{try{localStorage.removeItem('akgym.unir')}catch(e){}};
  d.querySelector('#si').onclick=()=>{d.remove();unir(inv.c)};
 }
+
+/* ===== Parte 5 · Avisos al celular ===== */
+const FN_AV=SB_URL+'/functions/v1/akgym-avisos';
+const ES_APK=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const PNat=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.PushNotifications;
+const u8=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+function avisosPosibles(){if(ES_APK())return !!PNat();return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&(!ES_IOS||INSTALADA)}
+async function guardarCel(token,kind,sub){try{await sb.from('akgym_devices').upsert({token,user_id:uid,kind,sub:sub||null,updated_at:new Date().toISOString()})}catch(e){}}
+let pnListo=false;
+async function registrar(pedir){
+ if(!online||!avisosPosibles())return false;
+ if(ES_APK()){
+  const N=PNat();
+  let p=await N.checkPermissions();if(p.receive!=='granted'&&pedir)p=await N.requestPermissions();
+  if(p.receive!=='granted')return false;
+  try{await N.createChannel({id:'akgym',name:'AKGYM',description:'Avisos de AKGYM',importance:5,sound:'default',vibration:true})}catch(e){}
+  if(!pnListo){pnListo=true;
+   N.addListener('registration',t=>guardarCel(t.value,'fcm'));
+   N.addListener('pushNotificationReceived',n=>{if(n&&n.body)toast(String(n.body).toUpperCase().slice(0,40))})}
+  await N.register();return true}
+ if(Notification.permission!=='granted'){if(!pedir)return false;if(await Notification.requestPermission()!=='granted')return false}
+ const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+ let sub=await reg.pushManager.getSubscription();
+ if(!sub){const {pub}=await fetch(FN_AV+'?vapid=1').then(r=>r.json());sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(pub)})}
+ const j=sub.toJSON();await guardarCel(j.endpoint,'web',j);return true}
+async function activarAvisos(){
+ let ok=false;try{ok=await registrar(true)}catch(e){ok=false}
+ if(ok){S.avisos='si';save();toast('AVISOS ACTIVADOS')}else{S.avisosNo=Date.now();save();toast('SIN PERMISO PARA AVISOS')}
+}
+function verAvisos(){
+ if(!online||!S.done||TR||RT||document.querySelector('.sh')||document.getElementById('guia'))return;
+ if(S.avisos=='si'){registrar(false).catch(()=>{});return}
+ if(!avisosPosibles()||(S.avisosNo&&Date.now()-S.avisosNo<3*864e5))return;
+ const d=sheet(`<div style="text-align:center"><div style="font-size:64px;line-height:1">🔔</div><h2 style="font-size:30px;margin-top:8px">¿TE AVISO PARA ENTRENAR?</h2></div>
+  <div class="row" style="gap:10px;margin-top:20px"><button class="chip" data-x id="avno" style="flex:1;padding:14px;font-size:18px">AHORA NO</button><button class="chip g" id="avsi" style="flex:1;padding:14px;font-size:18px">ACTIVAR</button></div>`);
+ d.querySelector('#avno').onclick=()=>{S.avisosNo=Date.now();save()};
+ d.querySelector('#avsi').onclick=()=>{d.remove();activarAvisos()};
+}
 function vLogin(err){
  return `<div class="hd"><h1 style="font-size:40px">AKGYM</h1></div>
  <div style="text-align:center;margin-top:6px">${pj('#5fb8ff',{s:110,cls:'inL'})}${pj('#ff6f91',{s:110,cls:'inR'})}</div>
@@ -733,7 +771,7 @@ async function login(kind){
  if(!r.data.session){showLogin('Revisa tu correo para confirmar la cuenta y luego toca Entrar');return}
  await start(r.data.session)}
 function showLogin(err){$('#app').innerHTML=vLogin(err);$('#nav').classList.add('hide');$('#go').classList.add('hide')}
-async function start(ses){uid=ses.user.id;online=true;await cloudLoad();await cargarPareja();first=true;wstep=S.name?1:0;render();cerrarSemana();verInvitacion();verVamos()}
+async function start(ses){uid=ses.user.id;online=true;await cloudLoad();await cargarPareja();first=true;wstep=S.name?1:0;S.tz=-new Date().getTimezoneOffset();render();cerrarSemana();verInvitacion();verVamos();setTimeout(verAvisos,1200)}
 
 // ---- Guía para ponerla en el inicio del iPhone (sale solo en Safari, sin instalar)
 const ES_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -775,7 +813,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.t){tab=t.dataset.t;render();return}
  if(t.id=='me'){t.classList.remove('jump');void t.offsetWidth;t.classList.add('jump');return}
  if(t.id=='go'){
-  if(!S.done){if(wstep==0){const n=$('#wn').value.trim();if(!n){toast('ESCRIBE TU NOMBRE');return}S.name=n;save();wstep=1;render()}else if(wstep==1){if(!S.days.length){toast('ELIGE AL MENOS UN DÍA');return}wstep=2;render()}else{S.hora=$('#whr').value||'18:00';S.done=true;save();first=true;tab='nos';render();verInvitacion()}return}
+  if(!S.done){if(wstep==0){const n=$('#wn').value.trim();if(!n){toast('ESCRIBE TU NOMBRE');return}S.name=n;save();wstep=1;render()}else if(wstep==1){if(!S.days.length){toast('ELIGE AL MENOS UN DÍA');return}wstep=2;render()}else{S.hora=$('#whr').value||'18:00';S.done=true;save();first=true;tab='nos';render();verInvitacion();setTimeout(verAvisos,1500)}return}
   entrenar();return}
  const a=t.dataset.a;
  if(a=='wd'||a=='dia'){const i=+t.dataset.i;S.days=S.days.includes(i)?S.days.filter(x=>x!=i):[...S.days,i].sort();save();render()}
