@@ -360,8 +360,8 @@ function vLogin(err){
 }
 async function login(kind){
  const e=$('#le').value.trim(),p=$('#lp').value;if(!e||p.length<6){showLogin('Correo y contraseña (mínimo 6)');return}
- let r;try{r=kind=='up'?await sb.auth.signUp({email:e,password:p}):await sb.auth.signInWithPassword({email:e,password:p})}catch(x){r={error:x}}
- if(r.error){showLogin(/invalid/i.test(r.error.message)?'Correo o contraseña no coinciden':/registered/i.test(r.error.message)?'Ese correo ya tiene cuenta: toca Entrar':'No se pudo: '+r.error.message);return}
+ let r;try{r=kind=='up'?await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:'https://andresg17841.github.io/akgym-descargas/'}}):await sb.auth.signInWithPassword({email:e,password:p})}catch(x){r={error:x}}
+ if(r.error){showLogin(/not confirmed/i.test(r.error.message)?'Falta confirmar el correo: revisa tu bandeja':/invalid/i.test(r.error.message)?'Correo o contraseña no coinciden':/registered/i.test(r.error.message)?'Ese correo ya tiene cuenta: toca Entrar':'No se pudo: '+r.error.message);return}
  if(!r.data.session){showLogin('Revisa tu correo para confirmar la cuenta y luego toca Entrar');return}
  await start(r.data.session)}
 function showLogin(err){$('#app').innerHTML=vLogin(err);$('#nav').classList.add('hide');$('#go').classList.add('hide')}
