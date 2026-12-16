@@ -57,6 +57,32 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pal b{position:absolute;left:-6px;right:-6px;top:22px;height:5px;border-radius:3px;background:#fff;transform:rotate(-28deg)}
 .ck{margin-right:12px;width:30px;height:30px;border-radius:50%;border:2px solid #ffffff33;display:grid;place-items:center;font-weight:800;color:#120a05;flex:none}
 .ck.on{background:var(--ac);border-color:var(--ac)}
+.pj .mi{transition:none}.pj .mi.md{animation:mirD 7s infinite}.pj .mi.mz{animation:mirZ 7s infinite}
+@keyframes mirD{0%,58%{transform:none}64%,86%{transform:translateX(4px)}92%,100%{transform:none}}
+@keyframes mirZ{0%,60%{transform:none}66%,88%{transform:translateX(-4px)}94%,100%{transform:none}}
+.pj .sw{animation:sudor 1.4s ease-in infinite}@keyframes sudor{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translateY(22px)}}
+.pj.baile .bd{animation:baile 1.1s ease-in-out infinite}@keyframes baile{0%,100%{transform:none}25%{transform:rotate(-12deg) translateY(-14px)}50%{transform:rotate(0)}75%{transform:rotate(12deg) translateY(-14px)}}
+.pj.gira .bd{animation:gira 1.3s ease both}@keyframes gira{0%{transform:none}20%{transform:scaleX(-1)}40%{transform:scaleX(1)}60%{transform:scaleX(-1) translateY(-18px)}80%,100%{transform:none}}
+.pj.despierta .bd{animation:desp 1.2s ease both}@keyframes desp{0%{transform:none}35%{transform:scaleY(1.2) scaleX(.9)}55%{transform:none}75%{transform:translateY(-16px)}100%{transform:none}}
+.pj.caido .bd{animation:caido .9s ease both}@keyframes caido{to{transform:scaleY(.88) translateY(6px)}}
+.pj.gana .bd{animation:gana 1s 1s ease both}@keyframes gana{0%{transform:none}30%{transform:scaleY(.85) scaleX(1.1)}60%{transform:translateY(-20px)}100%{transform:none}}
+.pj .cae{animation:cae 1s .2s cubic-bezier(.5,0,.6,1.4) both}@keyframes cae{0%{transform:translateY(-140px);opacity:0}20%{opacity:1}100%{transform:none}}
+.pj .cae2{animation:cae .7s .7s ease-out both}
+.who{position:relative}
+.ja{position:absolute;left:50%;top:-4px;margin-left:-24px;font-family:Oswald,sans-serif;font-weight:700;font-size:26px;color:var(--ac);text-shadow:0 0 10px #ff8a3d;pointer-events:none;animation:ja 1.1s ease both}
+@keyframes ja{0%{opacity:0;transform:translateY(14px) scale(.6)}25%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.fcrece{display:inline-block;animation:fcrece 1.6s .3s ease both}@keyframes fcrece{0%{transform:scale(.6)}55%{transform:scale(1.35)}100%{transform:scale(1.15)}}
+.nA{animation:nA 1.6s .3s both}@keyframes nA{0%,45%{opacity:1}55%,100%{opacity:0;transform:scale(.4)}}
+.nB{animation:nB 1.6s .3s both}@keyframes nB{0%,50%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:none}}
+.chI{animation:chI 1.4s ease both}@keyframes chI{0%{transform:translateX(-70px)}55%{transform:translateX(14px) rotate(8deg)}70%,100%{transform:none}}
+.chD{animation:chD 1.4s ease both}@keyframes chD{0%{transform:translateX(70px)}55%{transform:translateX(-14px) rotate(-8deg)}70%,100%{transform:none}}
+.chispa{position:absolute;left:50%;top:40%;width:90px;height:90px;margin:-45px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd25a 25%,#ff8a3d55 55%,transparent 70%);animation:chispa 1.4s both;pointer-events:none}
+@keyframes chispa{0%,45%{opacity:0;transform:scale(.2)}58%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(2.2)}}
+.brillo{position:absolute;font-size:22px;color:#ffd25a;animation:brillo 1.4s both;pointer-events:none}@keyframes brillo{0%,40%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(.6)}}
+.apaga{display:inline-block;animation:apaga 1.5s .4s ease both}@keyframes apaga{0%{transform:none;opacity:1}60%{transform:scale(.3);opacity:.6}100%{transform:scale(0);opacity:0}}
+.humo{position:absolute;left:50%;top:30px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:#9a8f88;filter:blur(4px);animation:humo 2s 1s ease-out both;pointer-events:none}
+.humo.h2{animation-delay:1.25s;margin-left:-6px}.humo.h3{animation-delay:1.5s;margin-left:-26px}
+@keyframes humo{0%{opacity:0;transform:none}20%{opacity:.7}100%{opacity:0;transform:translateY(-90px) scale(2)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -203,10 +229,11 @@ $('#fx').innerHTML=Array.from({length:28},()=>`<i style="left:${Math.random()*10
 /* personaje */
 function pj(c,o={}){
  const s=o.s||120,sleep=o.sleep;
- const eyes=sleep?'<path d="M37 51 h10 M61 51 h10" stroke="#000" stroke-width="4" stroke-linecap="round"/>':'<g class="eo"><circle cx="42" cy="50" r="5" fill="#000"/><circle cx="66" cy="50" r="5" fill="#000"/></g>';
- const mouth=sleep?'<path d="M46 66 h16" stroke="#000" stroke-width="4" stroke-linecap="round"/>':'<path d="M44 64 q10 10 20 0" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round"/>';
- const zz=sleep?'<text x="80" y="30" fill="#fff" font-family="Oswald" font-weight="700" font-size="22">z</text><text x="92" y="16" fill="#fff" font-family="Oswald" font-weight="700" font-size="16">z</text>':'<path d="M84 40 l10 -12 M88 46 l14 -4" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
- const band=o.acc&&ACCD[o.acc]?ACCD[o.acc]:'';
+ const tri=o.triste&&!sleep;
+ const eyes=sleep?'<path d="M37 51 h10 M61 51 h10" stroke="#000" stroke-width="4" stroke-linecap="round"/>':`<g class="mi ${o.mira>0?'md':o.mira<0?'mz':''}"><g class="eo"><circle cx="42" cy="${tri?52:50}" r="5" fill="#000"/><circle cx="66" cy="${tri?52:50}" r="5" fill="#000"/></g>${tri?'<path d="M34 44 l12 -5 M74 44 l-12 -5" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>':''}</g>`;
+ const mouth=sleep?'<path d="M46 66 h16" stroke="#000" stroke-width="4" stroke-linecap="round"/>':tri?'<path d="M45 70 q10 -9 20 0" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M44 64 q10 10 20 0" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ const zz=sleep?'<text x="80" y="30" fill="#fff" font-family="Oswald" font-weight="700" font-size="22">z</text><text x="92" y="16" fill="#fff" font-family="Oswald" font-weight="700" font-size="16">z</text>':tri?(o.sudor?'<path class="sw" d="M88 30 q6 9 0 14 q-6 -5 0 -14z" fill="#8fd8ff"/>':''):'<path d="M84 40 l10 -12 M88 46 l14 -4" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+ const band=o.acc&&ACCD[o.acc]?`<g class="${o.accCls||''}">${ACCD[o.acc]}</g>`:'';
  const ghost=o.ghost?' opacity="0.35"':'';
  return `<span class="pj ${o.cls||''}" style="--s:${s}px" ${o.id?`id="${o.id}"`:''}><svg viewBox="0 0 110 110"><g class="bd"${ghost}><circle cx="55" cy="58" r="50" fill="${c}" opacity=".16"/><ellipse cx="55" cy="100" rx="34" ry="6" fill="${c}" opacity=".3"/><path d="M20 90 C10 50 25 18 55 18 C85 18 98 50 90 90 Z" fill="${c}"/><circle cx="36" cy="60" r="5" fill="#fff6"/><circle cx="74" cy="60" r="5" fill="#fff6"/>${eyes}${mouth}${zz}${band}</g></svg></span>`;
 }
@@ -265,7 +292,7 @@ const head=(t,gear=true)=>`<div class="hd"><h1>${t}</h1>${gear?`<button class="g
 function vNos(){
  const anim=first;first=false;
  const hasP=!!S.pareja;
- const ella=hasP?pj(OT(),{sleep:!entreno(P()),acc:P().wear,cls:anim?'inR':'',id:'ella'}):pj(OT(),{ghost:true,cls:anim?'inR':''});
+ const ella=hasP?pj(OT(),{sleep:!entreno(P()),acc:P().wear,cls:anim?'inR':'',id:'ella',mira:-1}):pj(OT(),{ghost:true,cls:anim?'inR':''});
  const pv=hasP?premioVer():{p:S.premio,st:S.premio?'yo':''},p=pv.p;
  const dd0=duelo(Date.now()),pa0=Math.min(1,dd0.a.h/dd0.a.m),pb0=hasP?Math.min(1,dd0.b.h/dd0.b.m):0;
  const dq={w:hasP&&pa0+pb0?Math.round(pa0/(pa0+pb0)*100):50,a:dd0.a.h+' DE '+dd0.a.m,b:hasP?dd0.b.h+' DE '+dd0.b.m:'—'};
@@ -274,7 +301,7 @@ function vNos(){
  return head('Nosotros')+`
  <div class="card duo">${anim?'<div class="bang"></div>':''}
   <div class="row">
-   <div class="who">${pj(ME(),{acc:S.wear,cls:anim?'inL':'',id:'me'})}<div>TÚ</div></div>
+   <div class="who">${pj(ME(),{acc:S.wear,cls:anim?'inL':'',id:'me',mira:hasP?1:0})}<div>TÚ</div></div>
    <div class="mid ${anim?'pop':''}">${flame(46)}<b>${S.racha}</b><small>DÍAS</small></div>
    <div class="who"${hasP?' data-a="vamos"':''}>${ella}<div>${esc(PN())}</div>${hasP?'':'<button class="inv" data-a="inv">INVÍTALA</button>'}</div>
   </div>
@@ -438,10 +465,11 @@ function cerrarSemana(){ // al empezar una semana nueva se decide la anterior
  if(d.r==1){S.duelos=(S.duelos||0)+1;S.premios.yo=(S.premios.yo||0)+1;if(pv.st=='ok')S.cobro={t:pv.p.t,k:pv.p.k,wk}}
  if(d.r!=0){S.premio=null;S.acepto=null}
  save();
- if(d.r!=0)setTimeout(()=>sheet(`<div style="text-align:center">${pj(d.r==1?ME():OT(),{s:130,acc:'corona',cls:'jump'})}
+ const gan=(c,w)=>pj(c,{s:110,acc:'corona',accCls:'cae',cls:'gana',...w}),per=(c,w)=>pj(c,{s:96,triste:true,sudor:true,cls:'caido',...w});
+ if(d.r!=0)setTimeout(()=>enCola(()=>sheet(`<div style="text-align:center"><div class="row" style="justify-content:center;gap:16px;align-items:flex-end">${d.r==1?gan(ME(),{})+per(OT(),{}):per(ME(),{})+gan(OT(),{})}</div>
   <div class="lb" style="margin-top:6px">DUELO DE LA SEMANA</div><h2 style="font-size:32px">${d.r==1?'¡GANASTE!':'GANÓ '+esc(PN())}</h2>
   ${pv.st=='ok'?`<div style="color:#d9c4b0;font-weight:700;margin-top:4px">${esc(pv.p.t)}</div>`:''}</div>
-  <button class="chip g" data-x style="width:100%;margin-top:18px;padding:14px;font-size:18px">OK</button>`),400);
+  <button class="chip g" data-x style="width:100%;margin-top:18px;padding:14px;font-size:18px">OK</button>`)),400);
 }
 function quedan(){return 6-((new Date().getDay()+6)%7)}
 
@@ -521,8 +549,11 @@ function fin(){
 }
 function fin1(){const r=TR.res,g=trBox();
  g.innerHTML=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
- <div class="pop" style="animation-delay:.1s">${flame(120)}</div><div class="big" style="font-size:72px;margin-top:6px">¡HECHO!</div>
- <div class="os" style="font-size:24px;color:var(--ac);letter-spacing:.08em">${S.pareja?(r.ella?'RACHA '+r.rachaA+' → '+r.rachaB:'FALTA '+esc(PN())):'ENTRENO '+S.entrenos}</div></div>
+ <div style="position:relative;height:150px;width:150px"><span class="${S.pareja&&r.ella?'fcrece':'pop'}" style="position:absolute;inset:0;animation-delay:.1s">${flame(150)}</span>
+  ${S.pareja&&r.ella?`<span class="big nA" style="position:absolute;inset:auto 0 18px;font-size:44px;color:#fff">${r.rachaA}</span><span class="big nB" style="position:absolute;inset:auto 0 18px;font-size:44px;color:#fff">${r.rachaB}</span>`:''}</div>
+ <div class="big" style="font-size:72px;margin-top:6px">¡HECHO!</div>
+ <div class="os" style="font-size:24px;color:var(--ac);letter-spacing:.08em">${S.pareja?(r.ella?'RACHA DE '+r.rachaB+(r.rachaB==1?' DÍA':' DÍAS'):'FALTA '+esc(PN())):'ENTRENO '+S.entrenos}</div>
+ <div style="margin-top:14px">${pj(ME(),{s:120,acc:S.wear,cls:'baile'})}</div></div>
  <button class="btn" id="trok" style="z-index:61">LISTO</button>`;
  $('#trok').onclick=()=>fin2()}
 let como='';
@@ -548,7 +579,7 @@ function nivelar(c){
 function fin3(){const r=TR.res,g=trBox();
  if(!S.pareja){g.innerHTML=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">${pj(ME(),{s:160,acc:S.wear,cls:'jump'})}
   <div class="big" style="font-size:40px;color:var(--ac);margin-top:10px">${r.sube||'¡BIEN HECHO!'}</div></div><button class="btn" id="trok" style="z-index:61">LISTO</button>`;
-  $('#trok').onclick=()=>{cerrarTR();toast('¡VAMOS!')};return}
+  $('#trok').onclick=()=>{cerrarTR();toast('¡VAMOS!');setTimeout(()=>enCola(verAccesorio),500)};return}
  const d=duelo(Date.now()),pa=Math.min(1,d.a.h/d.a.m),pb=Math.min(1,d.b.h/d.b.m),w=pa+pb?Math.round(pa/(pa+pb)*100):50;
  const dd=(n,t,c)=>Array.from({length:t},(_,i)=>`<i style="background:${i<n?c:'transparent'};border-color:${c}"></i>`).join('');
  const msg=d.r==1?'¡VAS GANANDO!':d.r==-1?(d.b.h-d.a.h>0?'TE FALTA'+(d.b.h-d.a.h==1?' 1 DÍA':'N '+(d.b.h-d.a.h)+' DÍAS'):'VA GANANDO '+esc(PN())):'VAN EMPATADOS';
@@ -561,7 +592,7 @@ function fin3(){const r=TR.res,g=trBox();
   <div class="os" style="text-align:center;color:var(--ac);font-size:18px;letter-spacing:.1em;margin-top:12px">${msg}</div></div>
  ${r.sube?`<div class="os" style="text-align:center;font-size:22px;color:var(--ok);margin-top:16px">${r.sube}</div>`:''}
  <button class="btn" id="trok" style="z-index:61">LISTO</button>`;
- $('#trok').onclick=()=>{cerrarTR();const m=$('#me');if(m){m.classList.add('jump')}}}
+ $('#trok').onclick=()=>{cerrarTR();const m=$('#me');if(m){m.classList.add('jump')}setTimeout(()=>enCola(verAccesorio),500)}}
 
 /* ===== Parte 4 · Progreso y reto Spiderman ===== */
 const MES=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
@@ -609,7 +640,7 @@ function retoFin(){clearInterval(RT.iv);beep(990,400);
  <div class="os" style="font-size:20px;margin-top:14px;color:${r>rec?'var(--ok)':'var(--mu)'}">${r>rec?(rec?'¡NUEVO RÉCORD! +'+(r-rec):'¡PRIMER RÉCORD!'):'RÉCORD '+rec}</div>
  <div class="os" style="font-size:15px;margin-top:6px;color:var(--mu)">META 27</div></div>
  <button class="btn" id="trok" style="z-index:61">LISTO</button>`;
- $('#trok').onclick=()=>retoCerrar()}
+ $('#trok').onclick=()=>{retoCerrar();setTimeout(()=>enCola(verAccesorio),500)}}
 
 /* ---- gráficas ---- */
 let pex=0; // 0 sentadillas · 1 flexiones · 4 plancha
@@ -653,6 +684,8 @@ async function cargarPareja(){
   if(S.pareja){const {data:p}=await sb.from('akgym_perfil').select('nombre,data').eq('user_id',S.pareja).maybeSingle();if(p){S.parejaNombre=p.nombre;S.parejaData=p.data||{}}}
  }catch(e){}
  const r=calcRacha();if(r!=S.racha){S.racha=r}
+ if(S.rachaVista===undefined)S.rachaVista=r;
+ else if(r!=S.rachaVista){const antes=S.rachaVista;S.rachaVista=r;save();if(antes>0&&r==0)setTimeout(()=>enCola(rachaPerdida),600)}
  if(S.cobro&&(P().pagados||[]).includes(S.cobro.wk)){S.cobro=null;save()}
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
@@ -672,14 +705,31 @@ function vamos(){
  const e=document.getElementById('ella');if(e){e.classList.remove('jump');void e.offsetWidth;e.classList.add('jump')}
  toast('¡VAMOS! ENVIADO');
 }
+const enCola=f=>{if(document.querySelector('.sh')||TR||RT)setTimeout(()=>enCola(f),900);else f()};
+function rachaPerdida(){
+ sheet(`<div style="text-align:center;position:relative"><div style="position:relative;display:inline-block;width:110px;height:110px"><span class="apaga" style="position:absolute;inset:0">${flame(110)}</span><i class="humo"></i><i class="humo h2"></i><i class="humo h3"></i></div>
+  <div class="row" style="justify-content:center;gap:16px;align-items:flex-end;margin-top:6px">${pj(ME(),{s:96,triste:true,cls:'caido'})}${pj(OT(),{s:96,triste:true,cls:'caido'})}</div>
+  <h2 style="font-size:30px;margin-top:6px">SE APAGÓ LA RACHA</h2></div>
+  <button class="chip g" data-x style="width:100%;margin-top:18px;padding:14px;font-size:18px">A EMPEZAR OTRA VEZ</button>`)}
+function verAccesorio(){
+ const hay=ACCS.filter(unl).map(a=>a[0]);
+ if(!S.accVistos){S.accVistos=hay;save();return}
+ const nuevo=hay.filter(x=>!S.accVistos.includes(x));if(!nuevo.length)return;
+ S.accVistos=hay;save();const a=ACCS.find(x=>x[0]==nuevo[0]);
+ const d=sheet(`<div style="text-align:center;position:relative">${pj(ME(),{s:140,acc:a[0],accCls:'cae2',cls:'gira'})}
+  <i class="brillo" style="left:28%;top:10%">✦</i><i class="brillo" style="right:26%;top:4%;animation-delay:.15s">✦</i><i class="brillo" style="left:40%;top:46%;animation-delay:.3s">✦</i>
+  <div class="lb" style="margin-top:6px;color:${T[a[2]][1]}">¡ACCESORIO NUEVO! · ${T[a[2]][0]}</div><h2 style="font-size:32px">${esc(a[1])}</h2></div>
+  <div class="row" style="gap:10px;margin-top:18px"><button class="chip" data-x style="flex:1;padding:14px;font-size:18px">OK</button><button class="chip g" id="poner" style="flex:1;padding:14px;font-size:18px">PONÉRMELO</button></div>`);
+ d.querySelector('#poner').onclick=()=>{S.wear=a[0];save();d.remove();render()}}
 function verVamos(){
  const v=P().vamos||0;
  if(!S.pareja||!v||v<=(S.vamosVisto||0)||Date.now()-v>864e5||entreno(S)||TR||document.querySelector('.sh'))return;
  S.vamosVisto=v;save();
- sheet(`<div style="text-align:center">${pj(OT(),{s:130,acc:P().wear,cls:'jump'})}
+ const dv=sheet(`<div style="text-align:center"><div class="row" style="justify-content:center;gap:18px;align-items:flex-end"><span id="vyo">${pj(ME(),{s:120,sleep:true,acc:S.wear})}</span>${pj(OT(),{s:90,acc:P().wear,cls:'jump'})}</div>
   <h2 style="font-size:30px;margin-top:6px">${esc(PN())} TE DICE</h2>
   <div class="big" style="font-size:56px;color:var(--ac)">¡VAMOS!</div></div>
   <button class="chip g" data-x style="width:100%;margin-top:18px;padding:14px;font-size:18px">OK</button>`);
+ setTimeout(()=>{const y=dv.querySelector('#vyo');if(y)y.innerHTML=pj(ME(),{s:120,acc:S.wear,cls:'despierta'})},1100);
 }
 function invitar(){
  const nombre=S.name||'';
@@ -771,7 +821,7 @@ async function login(kind){
  if(!r.data.session){showLogin('Revisa tu correo para confirmar la cuenta y luego toca Entrar');return}
  await start(r.data.session)}
 function showLogin(err){$('#app').innerHTML=vLogin(err);$('#nav').classList.add('hide');$('#go').classList.add('hide')}
-async function start(ses){uid=ses.user.id;online=true;await cloudLoad();await cargarPareja();first=true;wstep=S.name?1:0;S.tz=-new Date().getTimezoneOffset();render();cerrarSemana();verInvitacion();verVamos();setTimeout(verAvisos,1200)}
+async function start(ses){uid=ses.user.id;online=true;await cloudLoad();await cargarPareja();first=true;wstep=S.name?1:0;S.tz=-new Date().getTimezoneOffset();if(!S.accVistos)S.accVistos=ACCS.filter(unl).map(a=>a[0]);render();cerrarSemana();verInvitacion();verVamos();setTimeout(verAvisos,1200)}
 
 // ---- Guía para ponerla en el inicio del iPhone (sale solo en Safari, sin instalar)
 const ES_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -811,7 +861,7 @@ async function boot(){
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-t],[data-a],#go,#me');if(!t)return;
  if(t.dataset.t){tab=t.dataset.t;render();return}
- if(t.id=='me'){t.classList.remove('jump');void t.offsetWidth;t.classList.add('jump');return}
+ if(t.id=='me'){t.classList.remove('jump');void t.offsetWidth;t.classList.add('jump');const w=t.parentElement,j=document.createElement('div');j.className='ja';j.textContent='¡JA!';w.appendChild(j);setTimeout(()=>j.remove(),1200);return}
  if(t.id=='go'){
   if(!S.done){if(wstep==0){const n=$('#wn').value.trim();if(!n){toast('ESCRIBE TU NOMBRE');return}S.name=n;save();wstep=1;render()}else if(wstep==1){if(!S.days.length){toast('ELIGE AL MENOS UN DÍA');return}wstep=2;render()}else{S.hora=$('#whr').value||'18:00';S.done=true;save();first=true;tab='nos';render();verInvitacion();setTimeout(verAvisos,1500)}return}
   entrenar();return}
@@ -827,7 +877,10 @@ document.addEventListener('click',e=>{
  else if(a=='reto')reto();
  else if(a=='ptab'){pex=+t.dataset.i;render()}
  else if(a=='pagar'){const c=P().cobro;if(c){S.pagados=[...(S.pagados||[]),c.wk];S.cumplidos=(S.cumplidos||0)+1;save();render();toast('¡CUMPLIDO!')}}
- else if(a=='aceptoP'){const o=P().premio;if(o){S.acepto=o.id;save();render();toast('¡TRATO HECHO!')}}
+ else if(a=='aceptoP'){const o=P().premio;if(o){S.acepto=o.id;save();render();
+  sheet(`<div style="text-align:center;position:relative"><div class="row" style="justify-content:center;gap:0;align-items:flex-end"><span class="chI">${pj(ME(),{s:110,acc:S.wear})}</span><span class="chD">${pj(OT(),{s:110,acc:P().wear})}</span></div><div class="chispa"></div>
+  <h2 style="font-size:32px;margin-top:8px">¡TRATO HECHO!</h2><div style="color:#d9c4b0;font-weight:700">${esc(o.t)}</div></div>
+  <button class="chip g" data-x style="width:100%;margin-top:18px;padding:14px;font-size:18px">OK</button>`)}}
  else if(a=='in'||a=='up')login(a);
  else if(a=='out'){sb&&sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(x){};location.reload()}
 });
