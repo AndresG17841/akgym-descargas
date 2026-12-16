@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AKGYM</title>
 <meta name="claude:search" content="App de ejercicio en pareja con estilo de arena de fuego: dos personajes, racha, duelo semanal, premios y rutina corta en casa. Fondo oscuro con chispas naranjas, letras altas y tarjetas de vidrio.">
+<meta property="og:title" content="AKGYM · Te reto a entrenar">
+<meta property="og:description" content="Entrenemos juntos 20 minutos en casa">
+<meta property="og:image" content="https://andresg17841.github.io/akgym-descargas/og.jpg">
+<meta property="og:type" content="website">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -166,7 +170,7 @@ const ic=(k,s=36)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48">${IC[k]}
 
 let S={done:false,name:'',days:[0,2,4],hora:'18:00',racha:0,entrenos:0,premios:{yo:0,ella:0},premio:null,mine:{},pareja:null,wear:null,duelos:0,rondas:0,nivel:1,cumplidos:0};
 try{const t=JSON.parse(localStorage.getItem(KEY));if(t)S=Object.assign(S,t)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};cloudSave()};
+const save=()=>{try{S.accN=ACCS.filter(unl).length}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};cloudSave()};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* chispas */
@@ -210,6 +214,26 @@ const unl=a=>a[3]!='x'&&val(a[3])>=a[4];
 const lockI='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2" opacity=".7"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const ME=()=>S.color||'#5fb8ff', OT=()=>ME()=='#5fb8ff'?'#ff6f91':'#5fb8ff';
 const PN=()=>S.parejaNombre?S.parejaNombre.toUpperCase():'PAREJA';
+const P=()=>S.parejaData||{};
+const BASE='https://andresg17841.github.io/akgym-descargas/';
+const dk=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const hoy=()=>dk(Date.now());
+const wd=d=>(new Date(d).getDay()+6)%7;
+const entreno=(o,d)=>!!((o.log||{})[d||hoy()]);
+// racha de pareja: cuenta los días en que los dos entrenaron; se rompe si alguno no entrenó un día que tenía marcado
+function calcRacha(){
+ if(!S.pareja)return 0;const a=S,b=P();let n=entreno(a)&&entreno(b)?1:0;
+ for(let i=1;i<400;i++){const t=Date.now()-i*864e5,d=dk(t),w=wd(t),ya=entreno(a,d),yb=entreno(b,d);
+  if(ya&&yb){n++;continue}
+  if((a.days||[]).includes(w)&&!ya||(b.days||[]).includes(w)&&!yb)break}
+ return n}
+function premioVer(){
+ const m=S.premio,o=P().premio;
+ if(m&&m.id&&P().acepto==m.id)return{p:m,st:'ok'};
+ if(o&&o.id&&S.acepto==o.id)return{p:o,st:'ok'};
+ if(o&&o.id&&(!m||(o.at||0)>(m.at||0)))return{p:o,st:'ellos'};
+ if(m)return{p:m,st:'yo'};
+ return{p:null,st:''}}
 let tab='nos',first=true;
 const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)};
 const head=(t,gear=true)=>`<div class="hd"><h1>${t}</h1>${gear?`<button class="gear" data-a="aj" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffb347" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>`:''}</div>`;
@@ -217,27 +241,28 @@ const head=(t,gear=true)=>`<div class="hd"><h1>${t}</h1>${gear?`<button class="g
 function vNos(){
  const anim=first;first=false;
  const hasP=!!S.pareja;
- const ella=hasP?pj(OT(),{sleep:true,cls:anim?'inR':''}):pj(OT(),{ghost:true,cls:anim?'inR':''});
- const p=S.premio;
+ const ella=hasP?pj(OT(),{sleep:!entreno(P()),acc:P().wear,cls:anim?'inR':'',id:'ella'}):pj(OT(),{ghost:true,cls:anim?'inR':''});
+ const pv=hasP?premioVer():{p:S.premio,st:S.premio?'yo':''},p=pv.p;
+ const pY=S.premios.yo||0,pE=hasP?((P().premios||{}).yo||0):0;
  return head('Nosotros')+`
  <div class="card duo">${anim?'<div class="bang"></div>':''}
   <div class="row">
    <div class="who">${pj(ME(),{acc:S.wear,cls:anim?'inL':'',id:'me'})}<div>TÚ</div></div>
    <div class="mid ${anim?'pop':''}">${flame(46)}<b>${S.racha}</b><small>DÍAS</small></div>
-   <div class="who">${ella}<div>${esc(PN())}</div>${hasP?'':'<button class="inv" data-a="inv">INVÍTALA</button>'}</div>
+   <div class="who"${hasP?' data-a="vamos"':''}>${ella}<div>${esc(PN())}</div>${hasP?'':'<button class="inv" data-a="inv">INVÍTALA</button>'}</div>
   </div>
   <div class="bar"><i style="width:50%;background:var(--yo)"></i><i style="width:50%;background:${hasP?'var(--ella)':'#ff6f9133'}"></i></div>
   <div class="duel"><b style="color:var(--yo)">+0%</b><span>DUELO</span><b style="color:${hasP?'var(--ella)':'#ff6f9155'}">${hasP?'+0%':'—'}</b></div>
  </div>
- <div class="trio"><div><b style="color:var(--yo)">${S.premios.yo}</b><small>PREMIOS TÚ</small></div><div><b style="color:var(--ac)">${S.premios.yo+S.premios.ella}</b><small>EN TOTAL</small></div><div><b style="color:var(--ella)">${S.premios.ella}</b><small>PREMIOS ${esc(PN())}</small></div></div>
+ <div class="trio"><div><b style="color:var(--yo)">${pY}</b><small>PREMIOS TÚ</small></div><div><b style="color:var(--ac)">${pY+pE}</b><small>EN TOTAL</small></div><div><b style="color:var(--ella)">${pE}</b><small>PREMIOS ${esc(PN())}</small></div></div>
  <div class="cup"><div>
   <div style="position:absolute;right:-30px;top:-30px;width:160px;height:160px;background:radial-gradient(circle,#ffb34733,transparent 65%)"></div>
   <div class="row" style="position:relative"><div style="position:relative;width:92px;height:92px;flex:none"><div style="position:absolute;inset:0">${laurel(92)}</div><div style="position:absolute;inset:0;display:grid;place-items:center">${cupIc(54)}</div></div>
   <div><div class="lb">PREMIO DEL CAMPEÓN</div><div class="t">${p?esc(p.t):'Aún sin premio'}</div></div></div>
   <hr>
   <div class="row" style="justify-content:space-between;position:relative">
-   <span style="font-size:13px;font-weight:700;color:#d9c4b0">${p?'Tú lo propusiste':''}</span>
-   <button class="chip ${p?'':'g'}" data-a="cofres">${p?'OTRO':'ELEGIR'}</button></div>
+   <span style="font-size:13px;font-weight:700;color:${pv.st=='ok'?'var(--ok)':'#d9c4b0'}">${pv.st=='ok'?'¡TRATO HECHO!':pv.st=='ellos'?esc(S.parejaNombre||'')+' lo propone':pv.st=='yo'?(hasP?'Esperando a '+esc(S.parejaNombre||''):'Tú lo propusiste'):''}</span>
+   <span class="row" style="gap:8px"><button class="chip ${p?'':'g'}" data-a="cofres">${p?'OTRO':'ELEGIR'}</button>${pv.st=='ellos'?'<button class="chip g" data-a="aceptoP">ACEPTO</button>':''}</span></div>
  </div></div>`;
 }
 function vPro(){
@@ -247,7 +272,7 @@ function vPro(){
  <div class="card"><div class="empty">${S.entrenos?'':'AÚN SIN ENTRENOS'}</div></div>
  <div class="card"><div class="row" style="justify-content:space-between"><span class="lb">RETO SPIDERMAN · RONDAS</span><span class="os" style="font-size:12px;color:var(--mu)">META 27</span></div>
   <div class="bars">${m.map(x=>`<div><div class="c"><i style="height:3px;background:var(--yo)"></i><i style="height:3px;background:var(--ella)"></i></div><div class="os" style="font-size:12px;color:var(--mu);margin-top:6px">${x}</div></div>`).join('')}</div></div>
- <div class="trio">${[['NV 1','TÚ','var(--yo)'],[S.entrenos,'ENTRENOS','var(--ac)'],['NV 1',PN(),'var(--ella)']].map(([n,l,c])=>`<div><b style="color:${c};font-size:28px">${n}</b><small>${l}</small></div>`).join('')}</div>`;
+ <div class="trio">${[['NV '+(S.nivel||1),'TÚ','var(--yo)'],[S.entrenos,'ENTRENOS','var(--ac)'],[S.pareja?'NV '+(P().nivel||1):'—',PN(),'var(--ella)']].map(([n,l,c])=>`<div><b style="color:${c};font-size:28px">${n}</b><small>${l}</small></div>`).join('')}</div>`;
 }
 function vRut(){
  return head('Rutina')+`
@@ -273,7 +298,7 @@ function vVes(){
  return `<div class="hd"><button class="gear" data-a="aj" aria-label="Volver">‹</button><h1 style="font-size:32px">Vestidor</h1></div>
  <div class="card"><div class="row" style="justify-content:space-around;align-items:flex-end">
   <div class="who">${pj(ME(),{acc:S.wear,s:116})}<div>TÚ · ${got}</div></div>
-  <div class="who">${pj(OT(),{s:116,ghost:!S.pareja})}<div>${esc(PN())} · 0</div></div></div></div>
+  <div class="who">${pj(OT(),{s:116,ghost:!S.pareja,acc:P().wear})}<div>${esc(PN())} · ${P().accN||0}</div></div></div></div>
  <div class="cup"><div class="row" style="gap:12px"><div style="width:70px;height:70px;border-radius:18px;background:#000;display:grid;place-items:center;flex:none">${lockI}</div>
   <div style="flex:1"><div class="lb">PRÓXIMO</div><div class="os" style="font-size:22px">${nx[1].toUpperCase()}</div>
   <div style="height:8px;border-radius:9px;background:#ffffff22;margin-top:6px"><div style="width:${pc}%;height:100%;border-radius:9px;background:linear-gradient(90deg,#ff6a1f,#ffb347)"></div></div>
@@ -326,7 +351,7 @@ function cat(k){
  const d=sheet(`<div class="row" style="justify-content:space-between"><h2 style="color:${c.c}">${c.n}</h2><button data-x style="font-size:22px;color:var(--mu);width:44px;height:44px">✕</button></div>
   ${all.map(t=>`<button class="it" data-p="${esc(t)}"><span class="ic">${ic(k)}</span><b style="flex:1">${esc(t)}</b><span class="os" style="font-size:13px;color:var(--ac)">PROPONER</span></button>`).join('')}
   <button class="it" data-new style="justify-content:center;border-style:dashed;border-color:#ffb34766"><span class="os" style="color:var(--ac)">+ AGREGAR UNO NUESTRO</span></button>`);
- d.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.premio={t:b.dataset.p,k};save();d.remove();render();toast('PREMIO PROPUESTO')});
+ d.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.premio={t:b.dataset.p,k,id:Math.random().toString(36).slice(2,9),at:Date.now()};save();d.remove();render();toast('PREMIO PROPUESTO')});
  d.querySelector('[data-new]').onclick=()=>{d.remove();crear(k)};
 }
 function crear(k){
@@ -350,6 +375,77 @@ async function cloudLoad(){
   if(r.pareja){const {data:p}=await sb.from('akgym_perfil').select('nombre,data').eq('user_id',r.pareja).maybeSingle();if(p){S.parejaNombre=p.nombre;S.parejaData=p.data}}}
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
+async function cargarPareja(){
+ if(!online)return;
+ try{
+  if(!S.pareja){const {data:r}=await sb.from('akgym_perfil').select('pareja').eq('user_id',uid).maybeSingle();if(r&&r.pareja)S.pareja=r.pareja}
+  if(S.pareja){const {data:p}=await sb.from('akgym_perfil').select('nombre,data').eq('user_id',S.pareja).maybeSingle();if(p){S.parejaNombre=p.nombre;S.parejaData=p.data||{}}}
+ }catch(e){}
+ const r=calcRacha();if(r!=S.racha){S.racha=r}
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+async function refrescar(){
+ if(!online||!S.done||document.hidden)return;
+ const antes=JSON.stringify([S.pareja,S.parejaNombre,S.parejaData,S.racha]);
+ await cargarPareja();
+ if(JSON.stringify([S.pareja,S.parejaNombre,S.parejaData,S.racha])!=antes&&!document.querySelector('.sh')&&!document.getElementById('guia')&&(tab=='nos'||tab=='ves'||tab=='pro')){first=false;render()}
+ verVamos();
+}
+setInterval(refrescar,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refrescar()});
+function vamos(){
+ if(entreno(P())){toast('¡'+PN()+' YA ENTRENÓ HOY!');return}
+ if(Date.now()-(S.vamos||0)<6e4){toast('YA LE DIJISTE ¡VAMOS!');return}
+ S.vamos=Date.now();save();
+ const e=document.getElementById('ella');if(e){e.classList.remove('jump');void e.offsetWidth;e.classList.add('jump')}
+ toast('¡VAMOS! ENVIADO');
+}
+function verVamos(){
+ const v=P().vamos||0;
+ if(!S.pareja||!v||v<=(S.vamosVisto||0)||Date.now()-v>864e5||entreno(S)||document.querySelector('.sh'))return;
+ S.vamosVisto=v;save();
+ sheet(`<div style="text-align:center">${pj(OT(),{s:130,acc:P().wear,cls:'jump'})}
+  <h2 style="font-size:30px;margin-top:6px">${esc(PN())} TE DICE</h2>
+  <div class="big" style="font-size:56px;color:var(--ac)">¡VAMOS!</div></div>
+  <button class="chip g" data-x style="width:100%;margin-top:18px;padding:14px;font-size:18px">OK</button>`);
+}
+function invitar(){
+ const nombre=S.name||'';
+ const url=BASE+'?unir='+encodeURIComponent(S.codigo||'')+'&de='+encodeURIComponent(nombre);
+ const d=sheet(`<div class="row" style="justify-content:space-between"><h2>Invítala</h2><button data-x style="font-size:22px;color:var(--mu);width:44px;height:44px">✕</button></div>
+  <div style="margin-top:12px;border-radius:18px;overflow:hidden;border:3px solid #0b6b4b;background:radial-gradient(ellipse at 50% 30%,#5a2a0e,#120a06 70%)">
+   <div style="text-align:center;padding:14px 0 4px">${pj(ME(),{s:84})}<span style="display:inline-block;vertical-align:middle">${flame(36)}</span>${pj(OT(),{s:84})}</div>
+   <div style="background:#0d0908;padding:12px 14px"><div class="os" style="font-size:20px">${esc(nombre.toUpperCase())} TE RETA A ENTRENAR</div></div></div>
+  <button class="chip g" id="wa" style="width:100%;margin-top:14px;padding:14px;font-size:18px;background:linear-gradient(90deg,#1fae5b,#5ee6a0)">ENVIAR POR WHATSAPP</button>
+  <div class="row" style="justify-content:space-between;margin-top:18px"><span class="lb">TU CÓDIGO</span><span class="os" style="font-size:28px;letter-spacing:.2em;color:var(--ac)">${esc(S.codigo||'')}</span></div>
+  <div class="lb" style="margin-top:16px">¿TE INVITARON?</div>
+  <div class="row" style="gap:8px"><input class="tx" id="cod" maxlength="6" autocapitalize="characters" placeholder="CÓDIGO" style="flex:1;text-transform:uppercase;letter-spacing:.2em;font:700 20px Oswald,sans-serif"><button class="chip" id="uno" style="margin-top:10px;padding:14px 18px">UNIRME</button></div>`);
+ d.querySelector('#wa').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(nombre+' te reta a entrenar en AKGYM 🔥\n'+url)};
+ d.querySelector('#uno').onclick=()=>{const c=d.querySelector('#cod').value.trim().toUpperCase();if(c.length<6){toast('ESCRIBE LOS 6 CARACTERES');return}d.remove();unir(c)};
+}
+async function unir(c){
+ if(!online){toast('SIN NUBE');return}
+ let r;try{r=await sb.rpc('akgym_unir',{cod:c})}catch(e){r={error:e}}
+ try{localStorage.removeItem('akgym.unir')}catch(e){}
+ if(r.error){toast('NO SE PUDO, INTENTA OTRA VEZ');return}
+ const m={'no-existe':'ESE CÓDIGO NO EXISTE','eres-tu':'ESE ES TU CÓDIGO','ocupado':'ESA PERSONA YA TIENE PAREJA','ya-tienes':'YA TIENES PAREJA'}[r.data];
+ if(m){toast(m);return}
+ S.pareja=null;await cargarPareja();
+ S.color=(P().color||'#5fb8ff')=='#5fb8ff'?'#ff6f91':'#5fb8ff';save();
+ first=true;tab='nos';render();toast('¡AHORA SON PAREJA!');
+}
+function verInvitacion(){
+ let inv=null;try{inv=JSON.parse(localStorage.getItem('akgym.unir'))}catch(e){}
+ if(!inv||!online||!S.done)return;
+ if(S.pareja||inv.c==S.codigo){try{localStorage.removeItem('akgym.unir')}catch(e){}return}
+ const de=(inv.de||'Tu pareja').toUpperCase();
+ const d=sheet(`<div class="lb" style="text-align:center">TE INVITARON</div>
+  <div style="text-align:center;margin-top:8px">${pj(ME()=='#5fb8ff'?'#ff6f91':ME(),{s:130})}</div>
+  <h2 style="text-align:center;font-size:28px;margin-top:6px">${esc(de)} QUIERE SER TU PAREJA DE ENTRENO</h2>
+  <div class="row" style="gap:10px;margin-top:18px"><button class="chip" data-x id="no" style="flex:1;padding:14px;font-size:18px">AHORA NO</button><button class="chip g" id="si" style="flex:1;padding:14px;font-size:18px">ACEPTO</button></div>`);
+ d.querySelector('#no').onclick=()=>{try{localStorage.removeItem('akgym.unir')}catch(e){}};
+ d.querySelector('#si').onclick=()=>{d.remove();unir(inv.c)};
+}
 function vLogin(err){
  return `<div class="hd"><h1 style="font-size:40px">AKGYM</h1></div>
  <div style="text-align:center;margin-top:6px">${pj('#5fb8ff',{s:110,cls:'inL'})}${pj('#ff6f91',{s:110,cls:'inR'})}</div>
@@ -365,7 +461,7 @@ async function login(kind){
  if(!r.data.session){showLogin('Revisa tu correo para confirmar la cuenta y luego toca Entrar');return}
  await start(r.data.session)}
 function showLogin(err){$('#app').innerHTML=vLogin(err);$('#nav').classList.add('hide');$('#go').classList.add('hide')}
-async function start(ses){uid=ses.user.id;online=true;await cloudLoad();first=true;wstep=S.name?1:0;render()}
+async function start(ses){uid=ses.user.id;online=true;await cloudLoad();await cargarPareja();first=true;wstep=S.name?1:0;render();verInvitacion();verVamos()}
 
 // ---- Guía para ponerla en el inicio del iPhone (sale solo en Safari, sin instalar)
 const ES_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -395,6 +491,7 @@ function guia(){
  $('#gsig').onclick=e=>{e.stopPropagation();if(gp<3){gp++;guia()}else g.remove()};
 }
 async function boot(){
+ {const q=new URLSearchParams(location.search),c=q.get('unir');if(c){try{localStorage.setItem('akgym.unir',JSON.stringify({c:c.toUpperCase(),de:q.get('de')||''}))}catch(e){}history.replaceState(null,'',location.pathname)}}
  if((ES_IOS&&!INSTALADA)||/[?&]guia/.test(location.search))guia();
  if(!window.supabase){render();return}   // página de prueba: sin nube
  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'akgym.auth'}});
@@ -406,7 +503,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.t){tab=t.dataset.t;render();return}
  if(t.id=='me'){t.classList.remove('jump');void t.offsetWidth;t.classList.add('jump');return}
  if(t.id=='go'){
-  if(!S.done){if(wstep==0){const n=$('#wn').value.trim();if(!n){toast('ESCRIBE TU NOMBRE');return}S.name=n;save();wstep=1;render()}else if(wstep==1){if(!S.days.length){toast('ELIGE AL MENOS UN DÍA');return}wstep=2;render()}else{S.hora=$('#whr').value||'18:00';S.done=true;save();first=true;tab='nos';render()}return}
+  if(!S.done){if(wstep==0){const n=$('#wn').value.trim();if(!n){toast('ESCRIBE TU NOMBRE');return}S.name=n;save();wstep=1;render()}else if(wstep==1){if(!S.days.length){toast('ELIGE AL MENOS UN DÍA');return}wstep=2;render()}else{S.hora=$('#whr').value||'18:00';S.done=true;save();first=true;tab='nos';render();verInvitacion()}return}
   toast('LLEGA EN LA PARTE 2');return}
  const a=t.dataset.a;
  if(a=='wd'||a=='dia'){const i=+t.dataset.i;S.days=S.days.includes(i)?S.days.filter(x=>x!=i):[...S.days,i].sort();save();render()}
@@ -415,7 +512,9 @@ document.addEventListener('click',e=>{
  else if(a=='acc')accInfo(t.dataset.id);
  else if(a=='back'){tab='nos';render()}
  else if(a=='cofres')cofres();
- else if(a=='inv')toast('LLEGA EN LA PARTE 3');
+ else if(a=='inv')invitar();
+ else if(a=='vamos')vamos();
+ else if(a=='aceptoP'){const o=P().premio;if(o){S.acepto=o.id;save();render();toast('¡TRATO HECHO!')}}
  else if(a=='in'||a=='up')login(a);
  else if(a=='out'){sb&&sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(x){};location.reload()}
 });
