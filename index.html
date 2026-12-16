@@ -52,6 +52,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tdots i{width:12px;height:12px;border-radius:50%;background:#ffffff22}.tdots i.ok{background:#ffb34788}.tdots i.on{background:var(--ac);box-shadow:0 0 10px var(--ac)}
 .prox{text-align:center;margin-top:22px;font-size:16px}
 .ddots span{display:flex;gap:6px}.ddots i{width:18px;height:18px;border-radius:50%;border:2px solid}
+.tally{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px;min-height:56px;align-items:center}
+.pal{position:relative;display:inline-flex;gap:7px}.pal i{width:6px;height:50px;border-radius:3px;background:var(--ac)}
+.pal b{position:absolute;left:-6px;right:-6px;top:22px;height:5px;border-radius:3px;background:#fff;transform:rotate(-28deg)}
+.ck{margin-right:12px;width:30px;height:30px;border-radius:50%;border:2px solid #ffffff33;display:grid;place-items:center;font-weight:800;color:#120a05;flex:none}
+.ck.on{background:var(--ac);border-color:var(--ac)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -288,19 +293,18 @@ function vNos(){
  </div></div>`;
 }
 function vPro(){
- const m=['OCT','NOV','DIC','ENE'];
- return head('Progreso')+`
- <div class="tabs">${['SENTADILLAS','FLEXIONES','PLANCHA'].map((x,i)=>`<button class="${i==1?'on':''}">${x}</button>`).join('')}</div>
- <div class="card"><div class="empty">${S.entrenos?'':'AÚN SIN ENTRENOS'}</div></div>
+ return `<div class="lb" style="padding:20px 20px 0">ÚLTIMAS 6 SEMANAS</div>`+head('Progreso').replace('padding:20px 20px 10px','')+`
+ <div class="tabs">${[['SENTADILLAS',0],['FLEXIONES',1],['PLANCHA',4]].map(([x,k])=>`<button data-a="ptab" data-i="${k}" class="${k==pex?'on':''}">${x}</button>`).join('')}</div>
+ <div class="card">${grafica()}</div>
  <div class="card"><div class="row" style="justify-content:space-between"><span class="lb">RETO SPIDERMAN · RONDAS</span><span class="os" style="font-size:12px;color:var(--mu)">META 27</span></div>
-  <div class="bars">${m.map(x=>`<div><div class="c"><i style="height:3px;background:var(--yo)"></i><i style="height:3px;background:var(--ella)"></i></div><div class="os" style="font-size:12px;color:var(--mu);margin-top:6px">${x}</div></div>`).join('')}</div></div>
- <div class="trio">${[['NV '+(S.nivel||1),'TÚ','var(--yo)'],[S.entrenos,'ENTRENOS','var(--ac)'],[S.pareja?'NV '+(P().nivel||1):'—',PN(),'var(--ella)']].map(([n,l,c])=>`<div><b style="color:${c};font-size:28px">${n}</b><small>${l}</small></div>`).join('')}</div>`;
+  <div class="bars">${barrasReto()}</div></div>
+ <div class="trio">${[['NV '+NV(),'TÚ','var(--yo)'],[(S.entrenos||0)+(S.pareja?(P().entrenos||0):0),'ENTRENOS','var(--ac)'],[S.pareja?'NV '+Math.min(10,P().nivel||1):'—',PN(),'var(--ella)']].map(([n,l,c])=>`<div><b style="color:${c};font-size:28px">${n}</b><small>${l}</small></div>`).join('')}</div>`;
 }
 function vRut(){
  return head('Rutina')+`
  <div class="card"><div class="row" style="justify-content:space-between"><div><div class="big" style="font-size:48px">3×</div><div class="lb" style="color:var(--mu)">RONDAS</div></div><div style="text-align:center"><div class="big" style="font-size:48px;color:var(--ac)">NV ${NV()}${S.estrellas?'<span style="font-size:22px"> ⭐'+S.estrellas+'</span>':''}</div><div class="lb" style="color:var(--mu)">TU NIVEL</div></div><div style="text-align:right"><div class="big" style="font-size:48px">18'</div><div class="lb" style="color:var(--mu)">MINUTOS</div></div></div></div>
  <div class="card" style="padding:6px 16px">${NIV[NV()].map(([n,s,q,u],i)=>`<div class="ex"><span class="n">0${i+1}</span><div><b>${n}</b> <span style="font-size:12px;color:var(--mu)">${s}</span></div><span class="q">${q}${u=='s'?' s':''}</span></div>`).join('')}</div>
- <div class="cup" style="border-radius:14px"><div class="row" style="justify-content:space-between"><div><div class="lb">RETO SPIDERMAN</div><div class="os" style="font-size:20px">10 MIN · 1 ENE</div></div><span class="os" style="font-size:28px;color:var(--ac)">→</span></div></div>
+ ${retoCard()}
  <div class="card" style="padding:12px 16px"><div class="days">${DN.map((d,i)=>`<span class="${S.days.includes(i)?'on':''}">${d}</span>`).join('')}</div></div>`;
 }
 function vAj(){
@@ -559,6 +563,77 @@ function fin3(){const r=TR.res,g=trBox();
  <button class="btn" id="trok" style="z-index:61">LISTO</button>`;
  $('#trok').onclick=()=>{cerrarTR();const m=$('#me');if(m){m.classList.add('jump')}}}
 
+/* ===== Parte 4 · Progreso y reto Spiderman ===== */
+const MES=['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
+const mesK=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const retoMin=o=>Math.min(20,10+5*Object.keys(o.reto||{}).filter(k=>k<mesK(Date.now())).length);
+const retoHecho=()=>!!(S.reto||{})[mesK(Date.now())];
+const retoAbierto=()=>new Date().getDate()<=7&&!retoHecho();
+const retoRec=o=>Math.max(0,...Object.values(o.reto||{}).map(x=>x.r||0));
+function retoEx(){const e=NIV[NV()];return[['Burpees','',5],['Flexiones',e[1][1],10],['Sentadillas',e[0][1],15]]}
+function retoCard(){
+ const h=(S.reto||{})[mesK(Date.now())],n=new Date();
+ const prox=new Date(n.getFullYear(),n.getMonth()+1,1);
+ const txt=h?h.r+' RONDAS · '+MES[n.getMonth()]:retoAbierto()?retoMin(S)+' MIN · ¡YA!':retoMin(S)+' MIN · 1 '+MES[prox.getMonth()];
+ return `<button class="cup" data-a="reto" style="border-radius:14px;display:block;width:calc(100% - 32px);text-align:left"><div class="row" style="justify-content:space-between"><div><div class="lb">RETO SPIDERMAN</div><div class="os" style="font-size:20px">${txt}</div></div><span class="os" style="font-size:28px;color:var(--ac)">${h?'✓':'→'}</span></div></button>`}
+let RT=null;
+function reto(){
+ if(retoHecho()){toast('YA HICISTE EL RETO ESTE MES');return}
+ if(!retoAbierto()){toast('SE ABRE EL 1 DEL PRÓXIMO MES');return}
+ const d=sheet(`<div class="lb">RETO SPIDERMAN</div><h2 style="font-size:30px">${retoMin(S)} MINUTOS</h2>
+  <div style="margin-top:10px">${retoEx().map(([n,v,q])=>`<div class="ex"><span class="n">${q}</span><div><b>${n}</b> <span style="font-size:12px;color:var(--mu)">${v}</span></div></div>`).join('')}</div>
+  <div class="row" style="gap:10px;margin-top:18px"><button class="chip" data-x style="flex:1;padding:14px;font-size:18px">LUEGO</button><button class="chip g" id="ya" style="flex:1;padding:14px;font-size:18px">EMPEZAR</button></div>`);
+ d.querySelector('#ya').onclick=()=>{d.remove();retoIni()}}
+function retoIni(){
+ RT={fin:Date.now()+retoMin(S)*60000,min:retoMin(S),r:0,k:0,ex:retoEx()};
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>RT&&(RT.wl=w)).catch(()=>{})}catch(e){}
+ retoPinta();RT.iv=setInterval(retoTic,250)}
+function palitos(n){let h='';for(let g=0;g<Math.floor(n/5);g++)h+=`<span class="pal">${'<i></i>'.repeat(4)}<b></b></span>`;if(n%5)h+=`<span class="pal">${'<i></i>'.repeat(n%5)}</span>`;return h||'<span style="color:var(--mu)" class="os">0</span>'}
+function retoPinta(){const g=trBox();
+ g.innerHTML=`<div class="trh"><button id="trx" aria-label="Salir">✕</button></div>
+ <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:6px"><div class="big" id="rtt" style="font-size:84px;line-height:1">${mmss(RT.min*60)}</div><div style="text-align:right"><div class="lb">RÉCORD</div><div class="big" style="font-size:40px;color:var(--mu)">${retoRec(S)}</div></div></div>
+ <div class="card" style="margin:16px 0 0"><div class="lb">RONDAS</div><div class="tally">${palitos(RT.r)}</div></div>
+ <div class="card" style="margin:12px 0 0;padding:6px 16px"><div class="lb" style="padding:10px 0 4px">ESTA RONDA</div>${RT.ex.map(([n,v,q],i)=>`<div class="ex"><span class="ck ${i<RT.k?'on':''}">${i<RT.k?'✓':''}</span><div><b>${n}</b> <span style="font-size:12px;color:var(--mu)">${v}</span></div><span class="q">${q}</span></div>`).join('')}</div>
+ <button class="btn" id="trok" style="z-index:61">LISTO</button>`;
+ $('#trok').onclick=()=>{beep(660,80);RT.k++;if(RT.k>=3){RT.k=0;RT.r++;beep(880,200)}retoPinta()};
+ $('#trx').onclick=()=>{const d=sheet(`<h2>¿Salir del reto?</h2><div class="row" style="gap:10px;margin-top:18px"><button class="chip" id="sal" style="flex:1;padding:14px;font-size:18px">SALIR</button><button class="chip g" data-x style="flex:1;padding:14px;font-size:18px">SEGUIR</button></div>`);d.style.zIndex=70;d.querySelector('#sal').onclick=()=>{d.remove();retoCerrar()}};
+ retoTic()}
+function retoTic(){if(!RT)return;const q=Math.max(0,Math.ceil((RT.fin-Date.now())/1000)),t=$('#rtt');if(t)t.textContent=mmss(q);
+ if(q<=3&&q>0&&q!=RT.ult)beep(520,80);RT.ult=q;if(q<=0)retoFin()}
+function retoCerrar(){if(RT){clearInterval(RT.iv);try{RT.wl&&RT.wl.release()}catch(e){}}RT=null;const g=$('#tr');g&&g.remove();render()}
+function retoFin(){clearInterval(RT.iv);beep(990,400);
+ const rec=retoRec(S),r=RT.r;S.reto=S.reto||{};S.reto[mesK(Date.now())]={r,min:RT.min,k:RT.k};S.rondas=Math.max(S.rondas||0,r);save();
+ const g=trBox();
+ g.innerHTML=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+ <div class="lb">RETO SPIDERMAN · ${RT.min} MIN</div><div class="big" style="font-size:120px;line-height:1;color:var(--ac)">${r}</div><div class="os" style="font-size:24px;letter-spacing:.1em">RONDAS${RT.k?' + '+RT.k:''}</div>
+ <div class="os" style="font-size:20px;margin-top:14px;color:${r>rec?'var(--ok)':'var(--mu)'}">${r>rec?(rec?'¡NUEVO RÉCORD! +'+(r-rec):'¡PRIMER RÉCORD!'):'RÉCORD '+rec}</div>
+ <div class="os" style="font-size:15px;margin-top:6px;color:var(--mu)">META 27</div></div>
+ <button class="btn" id="trok" style="z-index:61">LISTO</button>`;
+ $('#trok').onclick=()=>retoCerrar()}
+
+/* ---- gráficas ---- */
+let pex=0; // 0 sentadillas · 1 flexiones · 4 plancha
+function serie(o,i){ // cantidad de ese ejercicio en las últimas 6 semanas (el último entreno de cada semana)
+ const L=lunes(Date.now()),v=[];
+ for(let w=5;w>=0;w--){let x=null;for(let d=0;d<7;d++){const e=(o.log||{})[dk(L-w*7*864e5+d*864e5)];if(e&&NIV[e.nv])x=NIV[e.nv][i][2]}v.push(x)}
+ for(let j=0;j<6;j++)if(v[j]==null&&j>0)v[j]=v[j-1]; // sin entreno esa semana: se queda igual
+ return v}
+function linea(vs,c,mx){const p=vs.map((v,j)=>v==null?null:[16+j*(268/5),104-(v/mx)*88]).filter(Boolean);
+ if(!p.length)return'';return `<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px ${c})"/>${p.length==1?`<circle cx="${p[0][0]}" cy="${p[0][1]}" r="5" fill="${c}"/>`:''}`}
+function grafica(){
+ const i=pex,a=serie(S,i),b=S.pareja?serie(P(),i):[];
+ const ya=a.filter(x=>x!=null),yb=b.filter(x=>x!=null);
+ if(!ya.length&&!yb.length)return `<div class="empty">AÚN SIN ENTRENOS</div>`;
+ const mx=Math.max(...ya,...yb,1)*1.1,u=i>=3?' s':'';
+ const ft=(y,c,l)=>y.length?`<div style="color:${c}"><span class="big" style="font-size:26px;white-space:nowrap">${y[0]}${y[y.length-1]!=y[0]?' → '+y[y.length-1]:''}${u}</span><div class="lb" style="color:var(--mu)">${l}</div></div>`:'<div></div>';
+ return `<div class="row" style="justify-content:space-between">${ft(ya,'var(--yo)','TÚ')}${S.pareja?`<div style="text-align:right">${ft(yb,'var(--ella)',esc(PN()))}</div>`:''}</div>
+ <svg viewBox="0 0 300 112" style="width:100%;height:120px;margin-top:8px">${linea(b,OT(),mx)}${linea(a,ME(),mx)}</svg>`}
+function barrasReto(){
+ const n=new Date(),ms=[-2,-1,0,1].map(k=>new Date(n.getFullYear(),n.getMonth()+k,1));
+ const h=(o,d)=>((o.reto||{})[mesK(d)]||{}).r||0;
+ return ms.map(d=>{const a=h(S,d),b=S.pareja?h(P(),d):0;
+  return `<div><div class="c"><i style="height:${Math.max(3,a/27*96)}px;background:var(--yo)"></i><i style="height:${Math.max(3,b/27*96)}px;background:var(--ella)"></i></div><div class="os" style="font-size:12px;color:var(--mu);margin-top:6px">${MES[d.getMonth()]}</div></div>`}).join('')}
+
 /* ===== nube (Supabase, mismo proyecto de Ritmi) ===== */
 const SB_URL='https://xjrawzqxffjbpvhfvhce.supabase.co',SB_KEY='sb_publishable_6OV-s2vIdQ0PCJYtAXxfkA_C2MT0ZMW';
 let sb=null,uid=null,saveT=null,online=false;
@@ -711,6 +786,8 @@ document.addEventListener('click',e=>{
  else if(a=='cofres')cofres();
  else if(a=='inv')invitar();
  else if(a=='vamos')vamos();
+ else if(a=='reto')reto();
+ else if(a=='ptab'){pex=+t.dataset.i;render()}
  else if(a=='pagar'){const c=P().cobro;if(c){S.pagados=[...(S.pagados||[]),c.wk];S.cumplidos=(S.cumplidos||0)+1;save();render();toast('¡CUMPLIDO!')}}
  else if(a=='aceptoP'){const o=P().premio;if(o){S.acepto=o.id;save();render();toast('¡TRATO HECHO!')}}
  else if(a=='in'||a=='up')login(a);
