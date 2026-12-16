@@ -34,6 +34,24 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #guia .gi{background:#fff;color:#111;border-radius:14px;padding:12px;margin-bottom:8px;font:600 15px -apple-system,Nunito,sans-serif}
 #guia .gx{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.12)}
 #guia .btn{bottom:calc(40px + env(safe-area-inset-bottom))}
+#tr{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse 120% 60% at 50% 115%,#ff6a1f55,transparent 60%),var(--bg);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 18px calc(170px + env(safe-area-inset-bottom));overflow:auto}
+#tr .btn{bottom:calc(30px + env(safe-area-inset-bottom))}
+.trh{display:flex;align-items:center;gap:12px;min-height:44px}
+.trh button{width:40px;height:40px;border-radius:50%;background:var(--gl);border:1px solid var(--gb);color:var(--mu);font-size:18px;flex:none}
+.trh #pill{margin-left:auto;min-width:0}
+.trh .lb{white-space:nowrap}
+.tpill{max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;background:var(--gl);border:1px solid var(--gb);font-size:13px;font-weight:700}
+.tpill i{width:14px;height:14px;border-radius:50%}
+.ring{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:26px auto 0}
+.ring svg{width:100%;height:100%}
+.rt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 40px}
+.rn{font-size:20px;letter-spacing:.14em;color:#d9c4b0;text-transform:uppercase;line-height:1.1}
+#rnum{font-size:110px;line-height:1;color:var(--ac);text-shadow:0 0 24px #ff8a3d88}
+.rs{color:var(--mu);font-size:15px}
+.tdots{display:flex;justify-content:center;gap:10px;margin-top:18px}
+.tdots i{width:12px;height:12px;border-radius:50%;background:#ffffff22}.tdots i.ok{background:#ffb34788}.tdots i.on{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.prox{text-align:center;margin-top:22px;font-size:16px}
+.ddots span{display:flex;gap:6px}.ddots i{width:18px;height:18px;border-radius:50%;border:2px solid}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -244,6 +262,9 @@ function vNos(){
  const hasP=!!S.pareja;
  const ella=hasP?pj(OT(),{sleep:!entreno(P()),acc:P().wear,cls:anim?'inR':'',id:'ella'}):pj(OT(),{ghost:true,cls:anim?'inR':''});
  const pv=hasP?premioVer():{p:S.premio,st:S.premio?'yo':''},p=pv.p;
+ const dd0=duelo(Date.now()),pa0=Math.min(1,dd0.a.h/dd0.a.m),pb0=hasP?Math.min(1,dd0.b.h/dd0.b.m):0;
+ const dq={w:hasP&&pa0+pb0?Math.round(pa0/(pa0+pb0)*100):50,a:dd0.a.h+' DE '+dd0.a.m,b:hasP?dd0.b.h+' DE '+dd0.b.m:'—'};
+ const deb=hasP&&P().cobro&&!(S.pagados||[]).includes(P().cobro.wk)?P().cobro:null,cob=S.cobro||null;
  const pY=S.premios.yo||0,pE=hasP?((P().premios||{}).yo||0):0;
  return head('Nosotros')+`
  <div class="card duo">${anim?'<div class="bang"></div>':''}
@@ -252,18 +273,18 @@ function vNos(){
    <div class="mid ${anim?'pop':''}">${flame(46)}<b>${S.racha}</b><small>DÍAS</small></div>
    <div class="who"${hasP?' data-a="vamos"':''}>${ella}<div>${esc(PN())}</div>${hasP?'':'<button class="inv" data-a="inv">INVÍTALA</button>'}</div>
   </div>
-  <div class="bar"><i style="width:50%;background:var(--yo)"></i><i style="width:50%;background:${hasP?'var(--ella)':'#ff6f9133'}"></i></div>
-  <div class="duel"><b style="color:var(--yo)">+0%</b><span>DUELO</span><b style="color:${hasP?'var(--ella)':'#ff6f9155'}">${hasP?'+0%':'—'}</b></div>
+  <div class="bar"><i style="width:${dq.w}%;background:var(--yo)"></i><i style="flex:1;background:${hasP?'var(--ella)':'#ff6f9133'}"></i></div>
+  <div class="duel"><b style="color:var(--yo)">${dq.a}</b><span>DUELO</span><b style="color:${hasP?'var(--ella)':'#ff6f9155'}">${dq.b}</b></div>
  </div>
  <div class="trio"><div><b style="color:var(--yo)">${pY}</b><small>PREMIOS TÚ</small></div><div><b style="color:var(--ac)">${pY+pE}</b><small>EN TOTAL</small></div><div><b style="color:var(--ella)">${pE}</b><small>PREMIOS ${esc(PN())}</small></div></div>
  <div class="cup"><div>
   <div style="position:absolute;right:-30px;top:-30px;width:160px;height:160px;background:radial-gradient(circle,#ffb34733,transparent 65%)"></div>
   <div class="row" style="position:relative"><div style="position:relative;width:92px;height:92px;flex:none"><div style="position:absolute;inset:0">${laurel(92)}</div><div style="position:absolute;inset:0;display:grid;place-items:center">${cupIc(54)}</div></div>
-  <div><div class="lb">PREMIO DEL CAMPEÓN</div><div class="t">${p?esc(p.t):'Aún sin premio'}</div></div></div>
+  <div><div class="lb">PREMIO DEL CAMPEÓN</div><div class="t">${deb?esc(deb.t):cob?esc(cob.t):p?esc(p.t):'Aún sin premio'}</div></div></div>
   <hr>
   <div class="row" style="justify-content:space-between;position:relative">
-   <span style="font-size:13px;font-weight:700;color:${pv.st=='ok'?'var(--ok)':'#d9c4b0'}">${pv.st=='ok'?'¡TRATO HECHO!':pv.st=='ellos'?esc(S.parejaNombre||'')+' lo propone':pv.st=='yo'?(hasP?'Esperando a '+esc(S.parejaNombre||''):'Tú lo propusiste'):''}</span>
-   <span class="row" style="gap:8px"><button class="chip ${p?'':'g'}" data-a="cofres">${p?'OTRO':'ELEGIR'}</button>${pv.st=='ellos'?'<button class="chip g" data-a="aceptoP">ACEPTO</button>':''}</span></div>
+   ${deb?`<span style="font-size:13px;font-weight:700;color:var(--ella)">LE DEBES A ${esc(PN())}</span><button class="chip g" data-a="pagar">CUMPLIDO</button>`:cob?`<span style="font-size:13px;font-weight:700;color:var(--ok)">${esc(PN())} TE DEBE</span>`:`<span style="font-size:13px;font-weight:700;color:${pv.st=='ok'?'var(--ok)':'#d9c4b0'}">${pv.st=='ok'?'¡TRATO HECHO!':pv.st=='ellos'?esc(S.parejaNombre||'')+' lo propone':pv.st=='yo'?(hasP?'Esperando a '+esc(S.parejaNombre||''):'Tú lo propusiste'):''}</span>
+   <span class="row" style="gap:8px"><button class="chip ${p?'':'g'}" data-a="cofres">${p?'OTRO':'ELEGIR'}</button>${pv.st=='ellos'?'<button class="chip g" data-a="aceptoP">ACEPTO</button>':''}</span>`}</div>
  </div></div>`;
 }
 function vPro(){
@@ -277,14 +298,14 @@ function vPro(){
 }
 function vRut(){
  return head('Rutina')+`
- <div class="card"><div class="row" style="justify-content:space-between"><div><div class="big" style="font-size:48px">3×</div><div class="lb" style="color:var(--mu)">RONDAS</div></div><div style="text-align:center"><div class="big" style="font-size:48px;color:var(--ac)">NV 1</div><div class="lb" style="color:var(--mu)">TU NIVEL</div></div><div style="text-align:right"><div class="big" style="font-size:48px">18'</div><div class="lb" style="color:var(--mu)">MINUTOS</div></div></div></div>
- <div class="card" style="padding:6px 16px">${EX.map(([n,s,q],i)=>`<div class="ex"><span class="n">0${i+1}</span><div><b>${n}</b> <span style="font-size:12px;color:var(--mu)">${s}</span></div><span class="q">${q}</span></div>`).join('')}</div>
+ <div class="card"><div class="row" style="justify-content:space-between"><div><div class="big" style="font-size:48px">3×</div><div class="lb" style="color:var(--mu)">RONDAS</div></div><div style="text-align:center"><div class="big" style="font-size:48px;color:var(--ac)">NV ${NV()}${S.estrellas?'<span style="font-size:22px"> ⭐'+S.estrellas+'</span>':''}</div><div class="lb" style="color:var(--mu)">TU NIVEL</div></div><div style="text-align:right"><div class="big" style="font-size:48px">18'</div><div class="lb" style="color:var(--mu)">MINUTOS</div></div></div></div>
+ <div class="card" style="padding:6px 16px">${NIV[NV()].map(([n,s,q,u],i)=>`<div class="ex"><span class="n">0${i+1}</span><div><b>${n}</b> <span style="font-size:12px;color:var(--mu)">${s}</span></div><span class="q">${q}${u=='s'?' s':''}</span></div>`).join('')}</div>
  <div class="cup" style="border-radius:14px"><div class="row" style="justify-content:space-between"><div><div class="lb">RETO SPIDERMAN</div><div class="os" style="font-size:20px">10 MIN · 1 ENE</div></div><span class="os" style="font-size:28px;color:var(--ac)">→</span></div></div>
  <div class="card" style="padding:12px 16px"><div class="days">${DN.map((d,i)=>`<span class="${S.days.includes(i)?'on':''}">${d}</span>`).join('')}</div></div>`;
 }
 function vAj(){
  return `<div class="hd"><button class="gear" data-a="back" aria-label="Volver">‹</button></div>
- <div style="text-align:center;margin-top:-10px">${pj(ME(),{acc:S.wear,s:130})}<div class="os" style="font-size:28px">${esc(S.name.toUpperCase())}</div><div style="color:var(--mu)">Nivel 1${S.pareja?' · pareja de '+esc(S.parejaNombre||''):''}</div></div>
+ <div style="text-align:center;margin-top:-10px">${pj(ME(),{acc:S.wear,s:130})}<div class="os" style="font-size:28px">${esc(S.name.toUpperCase())}</div><div style="color:var(--mu)">Nivel ${NV()}${S.pareja?' · pareja de '+esc(S.parejaNombre||''):''}</div></div>
  <div class="card"><div class="lb">MIS DÍAS</div><div class="days" style="margin-top:10px">${DN.map((d,i)=>`<button data-a="dia" data-i="${i}" class="${S.days.includes(i)?'on':''}">${d}</button>`).join('')}</div></div>
  <div class="card"><div class="row" style="justify-content:space-between"><span class="lb">RECORDATORIO</span><input type="time" id="hr" value="${S.hora}" style="font:700 22px Oswald,sans-serif;color:var(--ac);background:none;border:0;text-align:right"></div></div>
  <button class="card" data-a="ves" style="display:block;width:calc(100% - 32px);text-align:left"><div class="row" style="justify-content:space-between"><span class="lb">VESTIDOR</span><span class="os" style="font-size:22px">${ACCS.filter(unl).length} / ${ACCS.length} ›</span></div></button>
@@ -365,6 +386,179 @@ function crear(k){
  d.querySelector('#ok').onclick=()=>{const v=d.querySelector('#np').value.trim();if(!v)return;(S.mine[kk]=S.mine[kk]||[]).push(v);save();d.remove();cat(kk)};
 }
 
+/* ===== Parte 2 · Entrenar ===== */
+// [nombre, variante, cantidad, 'r' repeticiones | 's' segundos]
+const NIV=[null,
+ [['Sentadillas','a la silla',10,'r'],['Flexiones','en la pared',5,'r'],['Abdominales','',10,'r'],['Escaladores','',20,'s'],['Plancha','rodillas',15,'s']],
+ [['Sentadillas','a la silla',12,'r'],['Flexiones','en la pared',8,'r'],['Abdominales','',12,'r'],['Escaladores','',25,'s'],['Plancha','rodillas',20,'s']],
+ [['Sentadillas','',15,'r'],['Flexiones','rodillas',5,'r'],['Abdominales','',15,'r'],['Escaladores','',30,'s'],['Plancha','',20,'s']],
+ [['Sentadillas','',18,'r'],['Flexiones','rodillas',8,'r'],['Abdominales','',18,'r'],['Escaladores','',35,'s'],['Plancha','',30,'s']],
+ [['Sentadillas','',20,'r'],['Flexiones','suelo',5,'r'],['Abdominales','',20,'r'],['Escaladores','',40,'s'],['Plancha','',40,'s']],
+ [['Sentadillas','',25,'r'],['Flexiones','suelo',10,'r'],['Abdominales','',25,'r'],['Escaladores','',45,'s'],['Plancha','',45,'s']],
+ [['Sentadillas','con salto',12,'r'],['Flexiones','suelo',12,'r'],['Abdominales','piernas arriba',15,'r'],['Escaladores','',45,'s'],['Plancha','tocando hombro',30,'s']],
+ [['Sentadillas','con salto',15,'r'],['Flexiones','suelo',15,'r'],['Abdominales','piernas arriba',20,'r'],['Escaladores','',50,'s'],['Plancha','tocando hombro',40,'s']],
+ [['Sentadillas','con salto',18,'r'],['Flexiones','pies en silla',10,'r'],['Abdominales','piernas arriba',25,'r'],['Escaladores','',55,'s'],['Plancha','tocando hombro',45,'s']],
+ [['Sentadillas','con salto',20,'r'],['Flexiones','pies en silla',12,'r'],['Abdominales','piernas arriba',30,'r'],['Escaladores','',60,'s'],['Plancha','tocando hombro',60,'s']]];
+const MAXN=10,RONDAS=3,DESC=60;
+const CAL=['Trotar en el sitio','Círculos de brazos','Rodillas arriba','Sentadillas suaves','Giros de cadera','Saltos de tijera suaves'];
+const EST=['Cuádriceps de pie','Tocar las puntas','Pecho en la pared','Postura del niño'];
+const NV=()=>Math.min(MAXN,Math.max(1,S.nivel||1));
+const exN=e=>e[2]+(e[3]=='s'?' s':'');
+
+/* ---- semana y duelo ---- */
+const lunes=t=>{const d=new Date(t);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+const semana=t=>dk(lunes(t));
+function diasSem(o,t){ // días entrenados (hasta hoy) y días marcados de la semana de t
+ const L=lunes(t);let hechos=0;
+ for(let i=0;i<7;i++){const d=dk(L+i*864e5);if((o.log||{})[d])hechos++}
+ return{h:hechos,m:Math.max(1,(o.days||[]).length)}}
+function mejorTiempo(o,t,nv){let b=0;const L=lunes(t);for(let i=0;i<7;i++){const e=(o.log||{})[dk(L+i*864e5)];if(e&&e.nv==nv&&e.t&&(!b||e.t<b))b=e.t}return b}
+function mejora(o,t){ // subir de nivel cuenta como mejora; si no, segundos que le bajó a su propio tiempo
+ const L=lunes(t);let sub=0,nv=0;
+ for(let i=0;i<7;i++){const e=(o.log||{})[dk(L+i*864e5)];if(e){if(e.up)sub++;nv=e.nv}}
+ if(sub)return 1e5*sub;
+ const a=mejorTiempo(o,t,nv),b=mejorTiempo(o,L-7*864e5,nv);
+ return a&&b?Math.max(0,b-a):0}
+function duelo(t){ // 1 gané · -1 ganó la pareja · 0 empate
+ const a=diasSem(S,t),b=diasSem(P(),t);
+ const ra=Math.min(1,a.h/a.m),rb=Math.min(1,b.h/b.m);
+ if(ra!=rb)return{r:ra>rb?1:-1,a,b};
+ if(!a.h&&!b.h)return{r:0,a,b};
+ const ma=mejora(S,t),mb=mejora(P(),t);
+ return{r:ma==mb?0:ma>mb?1:-1,a,b}}
+function cerrarSemana(){ // al empezar una semana nueva se decide la anterior
+ if(!S.pareja)return;const prev=lunes(Date.now())-7*864e5,wk=dk(prev);
+ if(S.duelHecho==wk)return;
+ if(S.duelHecho===undefined||!S.duelHecho){S.duelHecho=wk;save();return} // primera vez: no hay semana anterior que cerrar
+ S.duelHecho=wk;const d=duelo(prev),pv=premioVer();
+ if(d.r==1){S.duelos=(S.duelos||0)+1;S.premios.yo=(S.premios.yo||0)+1;if(pv.st=='ok')S.cobro={t:pv.p.t,k:pv.p.k,wk}}
+ if(d.r!=0){S.premio=null;S.acepto=null}
+ save();
+ if(d.r!=0)setTimeout(()=>sheet(`<div style="text-align:center">${pj(d.r==1?ME():OT(),{s:130,acc:'corona',cls:'jump'})}
+  <div class="lb" style="margin-top:6px">DUELO DE LA SEMANA</div><h2 style="font-size:32px">${d.r==1?'¡GANASTE!':'GANÓ '+esc(PN())}</h2>
+  ${pv.st=='ok'?`<div style="color:#d9c4b0;font-weight:700;margin-top:4px">${esc(pv.p.t)}</div>`:''}</div>
+  <button class="chip g" data-x style="width:100%;margin-top:18px;padding:14px;font-size:18px">OK</button>`),400);
+}
+function quedan(){return 6-((new Date().getDay()+6)%7)}
+
+/* ---- pantalla de entreno ---- */
+let TR=null; // estado del entreno en curso
+function pasos(){
+ const L=[];CAL.forEach(n=>L.push({k:'cal',n,s:30}));
+ const ex=NIV[NV()];
+ for(let r=1;r<=RONDAS;r++){ex.forEach((e,i)=>L.push({k:'ex',r,i,e}));if(r<RONDAS)L.push({k:'des',s:DESC,r})}
+ EST.forEach(n=>L.push({k:'est',n,s:30}));return L}
+function entrenar(){
+ if(entreno(S)&&!confirm0)return yaHoy();
+ TR={L:pasos(),i:0,t0:Date.now(),ps:Date.now()};
+ try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>TR&&(TR.wl=w)).catch(()=>{})}catch(e){}
+ paso();
+}
+let confirm0=false;
+function yaHoy(){const d=sheet(`<h2>Ya entrenaste hoy</h2><div class="row" style="gap:10px;margin-top:18px"><button class="chip" data-x style="flex:1;padding:14px;font-size:18px">LISTO</button><button class="chip g" id="otra" style="flex:1;padding:14px;font-size:18px">OTRA VEZ</button></div>`);
+ d.querySelector('#otra').onclick=()=>{d.remove();confirm0=true;entrenar();confirm0=false}}
+function beep(f=880,ms=160){try{const c=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+ms/1000)}catch(e){}try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+function trBox(){let g=$('#tr');if(!g){g=document.createElement('div');g.id='tr';document.body.appendChild(g)}return g}
+function anillo(p,txt,sub,nom){
+ const R=118,C=2*Math.PI*R;
+ return `<div class="ring"><svg viewBox="0 0 280 280"><circle cx="140" cy="140" r="${R}" stroke="#ffffff14" stroke-width="12" fill="none"/>
+ <circle id="arc" cx="140" cy="140" r="${R}" stroke="url(#fg)" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 140 140)" style="filter:drop-shadow(0 0 10px #ff8a3d)"/>
+ <defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff6a1f"/></linearGradient></defs></svg>
+ <div class="rt"><div class="os rn">${esc(nom)}</div><div class="big" id="rnum">${txt}</div><div class="rs">${esc(sub)}</div></div></div>`}
+function paso(){
+ if(!TR)return;const st=TR.L[TR.i];if(!st)return fin();
+ TR.ps=Date.now();
+ S.live={ex:st.k=='ex'?st.e[0]:st.k=='cal'?'calentando':st.k=='est'?'estirando':'descanso',r:st.r||0,ts:Date.now()};save();
+ const g=trBox();
+ let lb='',nom='',num='',sub='',btn='LISTO',dots='';
+ if(st.k=='cal'){lb='CALENTAR · '+(TR.i+1)+' / '+CAL.length;nom=st.n;num=st.s;sub='segundos'}
+ else if(st.k=='est'){const j=TR.i-(TR.L.length-EST.length);lb='ESTIRAR · '+(j+1)+' / '+EST.length;nom=st.n;num=st.s;sub='segundos'}
+ else if(st.k=='des'){lb='DESCANSO';nom='Respira';num=st.s;sub='segundos';btn='SEGUIR'}
+ else{lb='RONDA '+st.r+' / '+RONDAS;nom=st.e[0];num=st.e[2];sub=st.e[1]+(st.e[3]=='s'?(st.e[1]?' · ':'')+'segundos':'');
+  dots=`<div class="tdots">${[0,1,2,3,4].map(i=>`<i class="${i<st.i?'ok':i==st.i?'on':''}"></i>`).join('')}</div>`}
+ const sig=TR.L[TR.i+1];
+ const prox=sig?(sig.k=='ex'?sig.e[0]+' · '+exN(sig.e):sig.k=='des'?'Descanso':sig.n||''):'¡Final!';
+ g.innerHTML=`<div class="trh"><button id="trx" aria-label="Salir">✕</button><span class="lb">${lb}</span><span id="pill"></span></div>
+ ${anillo(st.k=='ex'&&st.e[3]=='r'?1:1,num,sub,nom)}${dots}
+ <div class="prox"><span class="lb" style="color:var(--mu)">SIGUE</span> <b>${esc(prox)}</b></div>
+ <button class="btn" id="trok" style="z-index:61">${btn}</button>`;
+ $('#trok').onclick=e=>{e.stopPropagation();beep(660,90);sigPaso()};
+ $('#trx').onclick=e=>{e.stopPropagation();salir()};
+ pill();
+ const temp=st.s||(st.k=='ex'&&st.e[3]=='s'?st.e[2]:0);
+ clearInterval(TR.iv);
+ if(temp){TR.fin=Date.now()+temp*1000;let ult=-1;
+  TR.iv=setInterval(()=>{if(!TR)return;const q=Math.max(0,Math.ceil((TR.fin-Date.now())/1000));
+   const n=$('#rnum');if(n)n.textContent=q;
+   const a=$('#arc');if(a){const C=2*Math.PI*118;a.style.strokeDashoffset=C*(1-q/temp)}
+   if(q<=3&&q>0&&q!=ult){beep(520,80)}ult=q;
+   if(q<=0){beep(990,260);sigPaso()}},250)}
+}
+function pill(){const p=$('#pill');if(!p)return;const l=P().live;
+ p.innerHTML=S.pareja&&l&&Date.now()-l.ts<12e4?`<span class="tpill"><i style="background:${OT()}"></i>${esc(PN())} · ${l.r?'ronda '+l.r+' · ':''}${esc(String(l.ex).toLowerCase())}</span>`:''}
+function sigPaso(){if(!TR)return;clearInterval(TR.iv);
+ const st=TR.L[TR.i];if(st&&st.k=='ex')(TR.hecho=TR.hecho||[]).push([st.r,st.i,Date.now()-TR.ps]);
+ TR.i++;paso()}
+function salir(){const d=sheet(`<h2>¿Salir del entreno?</h2><div class="row" style="gap:10px;margin-top:18px"><button class="chip" id="sal" style="flex:1;padding:14px;font-size:18px">SALIR</button><button class="chip g" data-x style="flex:1;padding:14px;font-size:18px">SEGUIR</button></div>`);
+ d.style.zIndex=70;d.querySelector('#sal').onclick=()=>{d.remove();cerrarTR();S.live=null;save()}}
+function cerrarTR(){if(TR){clearInterval(TR.iv);try{TR.wl&&TR.wl.release()}catch(e){}}TR=null;const g=$('#tr');g&&g.remove();render()}
+const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+
+/* ---- al terminar: 3 pantallas ---- */
+function fin(){
+ clearInterval(TR.iv);
+ const t=Math.round((Date.now()-TR.t0)/1000),d=hoy(),nv=NV();
+ const rachaA=calcRacha();
+ const ant=Object.entries(S.log||{}).filter(([k,e])=>k<d&&e.nv==nv&&e.t).sort().pop();
+ S.log=S.log||{};S.log[d]={t,nv};S.entrenos=(S.entrenos||0)+1;S.live=null;
+ const rachaB=calcRacha();S.racha=rachaB;save();
+ TR.res={t,nv,ant:ant?ant[1].t:0,rachaA,rachaB,ella:entreno(P())};
+ fin1();
+}
+function fin1(){const r=TR.res,g=trBox();
+ g.innerHTML=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+ <div class="pop" style="animation-delay:.1s">${flame(120)}</div><div class="big" style="font-size:72px;margin-top:6px">¡HECHO!</div>
+ <div class="os" style="font-size:24px;color:var(--ac);letter-spacing:.08em">${S.pareja?(r.ella?'RACHA '+r.rachaA+' → '+r.rachaB:'FALTA '+esc(PN())):'ENTRENO '+S.entrenos}</div></div>
+ <button class="btn" id="trok" style="z-index:61">LISTO</button>`;
+ $('#trok').onclick=()=>fin2()}
+let como='';
+function fin2(){const r=TR.res,g=trBox();como='';
+ const dif=r.ant?r.ant-r.t:0;
+ g.innerHTML=`<div class="lb" style="margin-top:10px">NIVEL ${r.nv} · ${DL[wd(Date.now())]}</div><div class="big" style="font-size:44px">ENTRENO COMPLETO</div>
+ <div style="position:relative;width:150px;height:150px;margin:18px auto 10px"><div style="position:absolute;inset:0">${laurel(150)}</div><div style="position:absolute;inset:0;display:grid;place-items:center">${cupIc(80)}</div></div>
+ <div class="trio" style="margin:0"><div><b>${mmss(r.t)}</b><small>MINUTOS</small></div><div><b style="color:${dif>0?'var(--ok)':'var(--ink)'}">${r.ant?(dif>=0?'−':'+')+mmss(Math.abs(dif)):'1.ª'}</b><small>${r.ant?'VS LA ANTERIOR':'VEZ EN NV '+r.nv}</small></div><div><b>${S.entrenos}</b><small>ENTRENOS</small></div></div>
+ <div class="card" style="margin:14px 0 0"><div class="lb">¿CÓMO TE FUE?</div><div class="row" style="gap:8px;margin-top:10px">${['FÁCIL','BIEN','DURO'].map(x=>`<button class="chip cf" data-c="${x}" style="flex:1;padding:12px;font-size:17px">${x}</button>`).join('')}</div></div>
+ <button class="btn" id="trok" style="z-index:61;opacity:.45">LISTO</button>`;
+ g.querySelectorAll('.cf').forEach(b=>b.onclick=()=>{como=b.dataset.c;g.querySelectorAll('.cf').forEach(x=>x.classList.toggle('g',x==b));$('#trok').style.opacity=1});
+ $('#trok').onclick=()=>{if(!como){toast('¿CÓMO TE FUE?');return}nivelar(como);fin3()}}
+function nivelar(c){
+ const e=S.log[hoy()],antes=NV();let sube=false;
+ if(c=='FÁCIL'){sube=true;S.bien=0}
+ else if(c=='BIEN'){S.bien=(S.bien||0)+1;if(S.bien>=3){sube=true;S.bien=0}}
+ else{S.bien=0;if(antes>1){S.nivel=antes-1;e.baja=1}}
+ if(sube){if(antes<MAXN){S.nivel=antes+1;e.up=1}else{S.estrellas=(S.estrellas||0)+1;e.up=1}}
+ e.c=c[0];save();
+ if(e.up)TR.res.sube=antes<MAXN?'¡SUBISTE A NIVEL '+(antes+1)+'!':'¡GANASTE UNA ⭐!';
+ if(e.baja)TR.res.sube='NIVEL '+(antes-1)+' LA PRÓXIMA';
+}
+function fin3(){const r=TR.res,g=trBox();
+ if(!S.pareja){g.innerHTML=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">${pj(ME(),{s:160,acc:S.wear,cls:'jump'})}
+  <div class="big" style="font-size:40px;color:var(--ac);margin-top:10px">${r.sube||'¡BIEN HECHO!'}</div></div><button class="btn" id="trok" style="z-index:61">LISTO</button>`;
+  $('#trok').onclick=()=>{cerrarTR();toast('¡VAMOS!')};return}
+ const d=duelo(Date.now()),pa=Math.min(1,d.a.h/d.a.m),pb=Math.min(1,d.b.h/d.b.m),w=pa+pb?Math.round(pa/(pa+pb)*100):50;
+ const dd=(n,t,c)=>Array.from({length:t},(_,i)=>`<i style="background:${i<n?c:'transparent'};border-color:${c}"></i>`).join('');
+ const msg=d.r==1?'¡VAS GANANDO!':d.r==-1?(d.b.h-d.a.h>0?'TE FALTA'+(d.b.h-d.a.h==1?' 1 DÍA':'N '+(d.b.h-d.a.h)+' DÍAS'):'VA GANANDO '+esc(PN())):'VAN EMPATADOS';
+ g.innerHTML=`<div class="lb" style="margin-top:10px">DUELO · ${quedan()?'QUEDAN '+quedan()+' DÍAS':'ÚLTIMO DÍA'}</div><div class="big" style="font-size:52px">¡SUMASTE!</div>
+ <div class="card" style="margin:14px 0 0;padding:18px">
+  <div class="row" style="justify-content:center;gap:26px;align-items:flex-end">${pj(ME(),{s:120,acc:S.wear,cls:'jump'})}${pj(OT(),{s:96,acc:P().wear,sleep:!entreno(P())})}</div>
+  <div class="bar"><i style="width:${w}%;background:var(--yo)"></i><i style="flex:1;background:var(--ella)"></i></div>
+  <div class="row ddots" style="justify-content:space-between;margin:12px 8px 0"><span>${dd(Math.min(d.a.h,d.a.m),d.a.m,ME())}</span><span>${dd(Math.min(d.b.h,d.b.m),d.b.m,OT())}</span></div>
+  <div class="row" style="justify-content:space-between;margin:6px 8px 0"><span class="os" style="font-size:20px;color:var(--yo)">${d.a.h} DE ${d.a.m}</span><span class="os" style="font-size:20px;color:var(--ella)">${d.b.h} DE ${d.b.m}</span></div>
+  <div class="os" style="text-align:center;color:var(--ac);font-size:18px;letter-spacing:.1em;margin-top:12px">${msg}</div></div>
+ ${r.sube?`<div class="os" style="text-align:center;font-size:22px;color:var(--ok);margin-top:16px">${r.sube}</div>`:''}
+ <button class="btn" id="trok" style="z-index:61">LISTO</button>`;
+ $('#trok').onclick=()=>{cerrarTR();const m=$('#me');if(m){m.classList.add('jump')}}}
+
 /* ===== nube (Supabase, mismo proyecto de Ritmi) ===== */
 const SB_URL='https://xjrawzqxffjbpvhfvhce.supabase.co',SB_KEY='sb_publishable_6OV-s2vIdQ0PCJYtAXxfkA_C2MT0ZMW';
 let sb=null,uid=null,saveT=null,online=false;
@@ -384,14 +578,15 @@ async function cargarPareja(){
   if(S.pareja){const {data:p}=await sb.from('akgym_perfil').select('nombre,data').eq('user_id',S.pareja).maybeSingle();if(p){S.parejaNombre=p.nombre;S.parejaData=p.data||{}}}
  }catch(e){}
  const r=calcRacha();if(r!=S.racha){S.racha=r}
+ if(S.cobro&&(P().pagados||[]).includes(S.cobro.wk)){S.cobro=null;save()}
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
 }
 async function refrescar(){
  if(!online||!S.done||document.hidden)return;
  const antes=JSON.stringify([S.pareja,S.parejaNombre,S.parejaData,S.racha]);
- await cargarPareja();
+ await cargarPareja();if(TR){pill();return}
  if(JSON.stringify([S.pareja,S.parejaNombre,S.parejaData,S.racha])!=antes&&!document.querySelector('.sh')&&!document.getElementById('guia')&&(tab=='nos'||tab=='ves'||tab=='pro')){first=false;render()}
- verVamos();
+ cerrarSemana();verVamos();
 }
 setInterval(refrescar,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refrescar()});
@@ -404,7 +599,7 @@ function vamos(){
 }
 function verVamos(){
  const v=P().vamos||0;
- if(!S.pareja||!v||v<=(S.vamosVisto||0)||Date.now()-v>864e5||entreno(S)||document.querySelector('.sh'))return;
+ if(!S.pareja||!v||v<=(S.vamosVisto||0)||Date.now()-v>864e5||entreno(S)||TR||document.querySelector('.sh'))return;
  S.vamosVisto=v;save();
  sheet(`<div style="text-align:center">${pj(OT(),{s:130,acc:P().wear,cls:'jump'})}
   <h2 style="font-size:30px;margin-top:6px">${esc(PN())} TE DICE</h2>
@@ -463,7 +658,7 @@ async function login(kind){
  if(!r.data.session){showLogin('Revisa tu correo para confirmar la cuenta y luego toca Entrar');return}
  await start(r.data.session)}
 function showLogin(err){$('#app').innerHTML=vLogin(err);$('#nav').classList.add('hide');$('#go').classList.add('hide')}
-async function start(ses){uid=ses.user.id;online=true;await cloudLoad();await cargarPareja();first=true;wstep=S.name?1:0;render();verInvitacion();verVamos()}
+async function start(ses){uid=ses.user.id;online=true;await cloudLoad();await cargarPareja();first=true;wstep=S.name?1:0;render();cerrarSemana();verInvitacion();verVamos()}
 
 // ---- Guía para ponerla en el inicio del iPhone (sale solo en Safari, sin instalar)
 const ES_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
@@ -506,7 +701,7 @@ document.addEventListener('click',e=>{
  if(t.id=='me'){t.classList.remove('jump');void t.offsetWidth;t.classList.add('jump');return}
  if(t.id=='go'){
   if(!S.done){if(wstep==0){const n=$('#wn').value.trim();if(!n){toast('ESCRIBE TU NOMBRE');return}S.name=n;save();wstep=1;render()}else if(wstep==1){if(!S.days.length){toast('ELIGE AL MENOS UN DÍA');return}wstep=2;render()}else{S.hora=$('#whr').value||'18:00';S.done=true;save();first=true;tab='nos';render();verInvitacion()}return}
-  toast('LLEGA EN LA PARTE 2');return}
+  entrenar();return}
  const a=t.dataset.a;
  if(a=='wd'||a=='dia'){const i=+t.dataset.i;S.days=S.days.includes(i)?S.days.filter(x=>x!=i):[...S.days,i].sort();save();render()}
  else if(a=='aj'){tab='aj';render()}
@@ -516,6 +711,7 @@ document.addEventListener('click',e=>{
  else if(a=='cofres')cofres();
  else if(a=='inv')invitar();
  else if(a=='vamos')vamos();
+ else if(a=='pagar'){const c=P().cobro;if(c){S.pagados=[...(S.pagados||[]),c.wk];S.cumplidos=(S.cumplidos||0)+1;save();render();toast('¡CUMPLIDO!')}}
  else if(a=='aceptoP'){const o=P().premio;if(o){S.acepto=o.id;save();render();toast('¡TRATO HECHO!')}}
  else if(a=='in'||a=='up')login(a);
  else if(a=='out'){sb&&sb.auth.signOut();try{localStorage.removeItem(KEY)}catch(x){};location.reload()}
